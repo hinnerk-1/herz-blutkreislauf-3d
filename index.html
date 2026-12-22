@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eee5">
+  <meta name="description" content="Interaktives naturwissenschaftliches Lernmodell zu Herz und Blutkreislauf für den Doppeljahrgang 5/6 (mit Vertiefungen für höhere Jahrgänge): Aufbau des Herzens, aktiver Herzschlag, Lungen- und Körperkreislauf sowie Ruhe und Belastung.">
+  <title>Herz und Blutkreislauf · Naturwissenschaftliches Lernmodell</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="brand">Herz und Blutkreislauf<span aria-hidden="true"></span></div>
+      <div class="top-actions">
+        <button id="limits" type="button" class="quiet">Modellgrenzen</button>
+        <button id="learn" type="button" aria-expanded="false" aria-controls="lesson-nav">Lernweg</button>
+        <button id="reset" type="button">Zurücksetzen</button>
+        <button id="prev-lesson" type="button" hidden>‹ Zurück</button>
+        <button id="next-lesson" type="button" class="primary">Weiter: Aktiver Herzschlag ›</button>
+      </div>
+    </header>
+
+    <aside id="lesson-nav" class="lesson-nav" hidden aria-label="Lernweg-Menü">
+      <div class="lesson-head">
+        <strong>Entdecke Herz &amp; Blutkreislauf</strong>
+        <button id="close-learn" type="button">Schließen</button>
+      </div>
+      <nav id="lesson-list" class="lesson-list" aria-label="Lernweg"></nav>
+    </aside>
+
+    <div class="headline">
+      <h1 id="question" tabindex="-1">Wie ist das Herz aufgebaut?</h1>
+      <p id="subtitle">Tippe einen Bereich am Schnittpräparat an und finde heraus, welche Aufgabe er erfüllt.</p>
+    </div>
+
+    <!-- STATION 1: Anatomisches Herzmodell -->
+    <section id="anatomie" class="view" aria-label="Anatomie entdecken">
+      <div class="museum">
+        <figure class="exhibit">
+          <div id="anatomy-stage" class="specimen anatomy-stage">
+            <img id="anatomy-image" class="plate-image" src="assets/herz-schnitt.jpg" alt="Anatomisches Schnittpräparat eines menschlichen Herzens von vorn mit rechtem und linkem Vorhof, rechter und linker Herzkammer, Segel- und Taschenklappen, Herzscheidewand, Herzmuskulatur sowie Hohlvenen, Lungenarterie, Lungenvenen und Aorta." width="2000" height="1333" draggable="false">
+            <svg id="anatomy-leaders" class="overlay" aria-hidden="true"></svg>
+            <div id="anatomy-pins" class="pin-layer"></div>
+            <div class="stage-hint">Schnittpräparat von vorn · Struktur antippen</div>
+          </div>
+          <figcaption>Herz I – Anatomisches Schnittpräparat · Rechte Herzhälfte links im Bild, linke Herzhälfte rechts</figcaption>
+        </figure>
+
+        <aside class="side" aria-label="Strukturdetails">
+          <div class="field">
+            <label for="structure-select">Struktur auswählen</label>
+            <select id="structure-select"></select>
+          </div>
+
+          <div class="specimen-info" aria-live="polite">
+            <div class="info-head">
+              <span id="structure-swatch" class="swatch-bar" aria-hidden="true"></span>
+              <div>
+                <span id="structure-category" class="meta-tag"></span>
+                <h2 id="structure-title">Rechter Vorhof</h2>
+              </div>
+            </div>
+            <p id="structure-info"></p>
+            <details class="deep-box" id="structure-deep-wrap">
+              <summary>Fachliche Vertiefung (ab Jg. 7/8)</summary>
+              <p id="structure-deep"></p>
+            </details>
+          </div>
+
+          <div class="side-actions">
+            <button id="toggle-labels" type="button" aria-pressed="false">Alle Beschriftungen</button>
+            <button id="structure-explore" type="button" class="primary">Beim Herzschlag beobachten ›</button>
+          </div>
+
+          <div class="compare-strip" aria-label="Merksatz zur Orientierung und Gefäßrichtung">
+            <div><strong>Blick von vorn</strong><span>Rechte Herzhälfte im Bild links · linke Herzhälfte rechts</span></div>
+            <div><strong>Arterie &amp; Vene</strong><span>Arterien führen vom Herzen weg · Venen zum Herzen hin</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="observation">
+        <details id="anatomy-exercise">
+          <summary>Übung: Welche Herzstruktur übernimmt diese Aufgabe?</summary>
+          <p class="small">Wähle die passende Struktur. Die Rückmeldung zeigt dir die Stelle direkt am Präparat.</p>
+          <div class="exercise-box">
+            <p id="an-ex-count" class="small"></p>
+            <p id="an-ex-prompt" class="exercise-prompt"></p>
+            <div id="an-ex-choices" class="choices" role="group" aria-labelledby="an-ex-prompt"></div>
+            <p id="an-ex-feedback" class="feedback" role="status"></p>
+            <div class="choices exercise-nav">
+              <button type="button" id="an-ex-prev">‹ Vorige Frage</button>
+              <button type="button" id="an-ex-next">Nächste Frage ›</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- STATION 2: Aktiver Herzschlag -->
+    <section id="herzschlag" class="view" aria-label="Aktiver Herzschlag" hidden>
+      <div class="museum experiment">
+        <figure class="exhibit">
+          <div class="view-bar">
+            <div class="segments" role="group" aria-label="Ansicht des Herzmodells">
+              <button type="button" data-hb-mode="dynamic" aria-pressed="true">Funktionsmodell</button>
+              <button type="button" data-hb-mode="specimen" aria-pressed="false">Schnittpräparat</button>
+            </div>
+            <span id="hb-phase-tag" class="phase-tag" aria-live="polite">1. Füllung der Kammern</span>
+          </div>
+
+          <div id="hb-dynamic-wrap" class="specimen heartbeat-stage">
+            <svg id="heartbeat-svg" role="img" aria-label="Animierte anatomische Schnittdarstellung eines schlagenden Herzens. Vorhöfe, Kammern, Muskelwände, Segelklappen mit Sehnenfäden, Taschenklappen und der gerichtete Blutfluss sind miteinander synchronisiert."></svg>
+          </div>
+
+          <div id="hb-specimen-wrap" class="specimen anatomy-stage" hidden>
+            <img class="plate-image" src="assets/herz-schnitt.jpg" alt="Statisches Schnittpräparat des Herzens zum direkten Vergleich mit dem dynamischen Funktionsmodell." width="2000" height="1333" loading="lazy" draggable="false">
+            <div class="stage-hint">Original-Schnittpräparat · direkter Vergleich</div>
+          </div>
+
+          <figcaption id="hb-caption">Funktionsdarstellung im Präparat-Stil · Kammerwand, Klappen und Blutfluss sind gekoppelt</figcaption>
+          <div class="graphic-legend" aria-label="Legende Herzschlag">
+            <span class="key key-poor" id="hb-key-poor">Sauerstoffarmes Blut (Merkfarbe)</span>
+            <span class="key key-rich">Sauerstoffreiches Blut</span>
+            <span class="key key-valve">Passive Herzklappen</span>
+            <span class="key key-muscle">Kontrahierender Muskel</span>
+          </div>
+        </figure>
+
+        <aside class="side controls" aria-label="Herzzyklus steuern">
+          <div class="action-row two-col">
+            <button id="hb-play" type="button" class="primary">Abspielen</button>
+            <button id="hb-step-next" type="button">Nächste Phase ›</button>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Geschwindigkeit</span>
+            <div class="segments full-width" role="group" aria-label="Wiedergabegeschwindigkeit">
+              <button type="button" data-hb-speed="0.25" aria-pressed="false">0,25× Zeitlupe</button>
+              <button type="button" data-hb-speed="0.5" aria-pressed="true">0,5× Langsam</button>
+              <button type="button" data-hb-speed="1" aria-pressed="false">1× Echtzeit</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="hb-range">Zykluszeitpunkt</label>
+              <output id="hb-range-out" class="numeric" for="hb-range">24 %</output>
+            </div>
+            <input id="hb-range" type="range" min="0" max="99" step="1" value="24" aria-describedby="hb-range-help">
+            <div class="range-ends" aria-hidden="true"><span>Füllung</span><span>Austreibung</span><span>Entspannung</span></div>
+            <p id="hb-range-help" class="sr-only">Mit den Pfeiltasten oder durch Ziehen jeden Moment des Herzzyklus einzeln untersuchen.</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Die 4 Phasen einzeln untersuchen</span>
+            <div id="hb-phase-buttons" class="preset-grid" role="group" aria-label="Herzzyklus-Phasen"></div>
+          </div>
+
+          <div class="specimen-info compact" aria-live="polite">
+            <h2 id="hb-phase-title">1. Füllung der Kammern</h2>
+            <p id="hb-phase-summary"></p>
+            <details class="deep-box">
+              <summary>Vertiefung (ab Jg. 7/8): Systole &amp; Diastole</summary>
+              <p id="hb-phase-deep"></p>
+            </details>
+          </div>
+
+          <div class="readouts" aria-label="Druckunterschiede steuern die Klappen passiv">
+            <div class="readout-block">
+              <strong>Warum öffnen &amp; schließen die Klappen passiv?</strong>
+              <p id="hb-pressure-cause" class="small cause-note" aria-live="polite"></p>
+              <div class="mini-bars">
+                <div><span>Vorhofdruck</span><div class="meter"><span id="hb-p-atrium"></span></div></div>
+                <div><span>Kammerdruck</span><div class="meter"><span id="hb-p-ventricle"></span></div></div>
+                <div><span>Gefäßdruck</span><div class="meter"><span id="hb-p-artery"></span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field fault-field">
+            <button id="hb-fault" type="button" aria-pressed="false">Wozu Klappen? Undichte Segelklappe testen</button>
+            <p id="hb-fault-note" class="small" hidden>Test aktiv: Weil die Segelklappe beim Pumpen nicht dicht schließt, strömt ein Teil des Blutes in den Vorhof zurück – weniger Blut gelangt in Lunge und Körper.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="observation">
+        <h2>Wie entsteht der Herzschlag-Rhythmus?</h2>
+        <p>Die vier Herzklappen haben keine eigenen Muskeln. Sie funktionieren wie selbstschließende Einwegventile: Immer dort, wo der Blutdruck höher ist, wird die Klappe auf- oder zugedrückt.</p>
+        <details id="hb-sequence">
+          <summary>Übung: Bringe einen Herzschlag in die richtige Reihenfolge</summary>
+          <p class="small">Was passiert beim Füllen und Pumpen nacheinander? Wähle die vier Schritte in der richtigen Reihenfolge.</p>
+          <ol id="hb-seq-ordered" class="ordered" aria-label="Deine Reihenfolge"></ol>
+          <div id="hb-seq-choices" class="choices"></div>
+          <p id="hb-seq-feedback" class="feedback" role="status"></p>
+          <button type="button" id="hb-seq-retry" hidden>Erneut versuchen</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- STATION 3: Lungen- und Körperkreislauf -->
+    <section id="kreislauf" class="view" aria-label="Lungen- und Körperkreislauf" hidden>
+      <div class="museum experiment">
+        <figure class="exhibit">
+          <div class="body-stage-wrap">
+            <div id="circulation-stage" class="specimen body-stage">
+              <img class="body-plate-image" src="assets/koerper-kreislauf.jpg" alt="Ganzkörperillustration eines Menschen mit kurzer Hose, sichtbarer Lunge und Herz als Hintergrund für das vereinfachte Blutgefäßsystem." width="2000" height="1333" loading="lazy" draggable="false">
+              <svg id="circulation-svg" class="overlay" viewBox="360 30 1280 1280" role="img" aria-label="Schematisch vereinfachtes Blutgefäßsystem über dem Körper mit verzweigten Arterien, Kapillarnetzen und Venen in Kopf, Armen, Rumpf, Beinen und beiden Lungenflügeln sowie einem verfolgbaren roten Blutkörperchen."></svg>
+            </div>
+          </div>
+          <figcaption>Herz II – Lungen- und Körperkreislauf (vereinfachtes Gefäßnetz über dem Körperpräparat)</figcaption>
+
+          <div class="color-notice" role="note">
+            <strong id="color-notice-title">Hinweis zur Farbcodierung:</strong>
+            <span id="color-notice-text">Blau dient hier als grafische Merkfarbe für sauerstoffarmes Blut. In Wirklichkeit ist Blut immer rot – sauerstoffreiches Blut ist hellrot, sauerstoffarmes dunkelrot.</span>
+          </div>
+
+          <div class="gas-panel">
+            <div class="gas-head">
+              <strong>Sauerstoffaustausch in den Kapillaren</strong>
+              <span class="small">Wird hervorgehoben, sobald das verfolgte Blutkörperchen die Kapillaren durchläuft</span>
+            </div>
+            <svg id="gas-exchange-svg" role="img" aria-label="Gegenüberstellung des Gasaustauschs: Links nehmen rote Blutkörperchen in den Lungenkapillaren Sauerstoff aus den Lungenbläschen auf und geben Kohlenstoffdioxid ab. Rechts geben sie in den Körperkapillaren Sauerstoff an die Zellen ab und nehmen Kohlenstoffdioxid auf."></svg>
+          </div>
+        </figure>
+
+        <aside class="side controls" aria-label="Blutkreislauf steuern">
+          <div class="action-row two-col">
+            <button id="circ-play" type="button" class="primary">Blutkörperchen folgen</button>
+            <button id="circ-next-stop" type="button">Nächste Station ›</button>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="circ-range">Position auf dem Kreislaufweg</label>
+              <output id="circ-step-out" class="numeric" for="circ-range">1 / 11</output>
+            </div>
+            <input id="circ-range" type="range" min="0" max="99" step="1" value="16" aria-describedby="circ-range-help">
+            <p id="circ-range-help" class="sr-only">Bewege das einzelne rote Blutkörperchen Schritt für Schritt durch Lungen- und Körperkreislauf.</p>
+            <div class="action-row two-col">
+              <button id="circ-prev-stop" type="button">‹ Vorige Station</button>
+              <button id="circ-jump-lung" type="button">Zur Lunge springen</button>
+            </div>
+          </div>
+
+          <div class="specimen-info" aria-live="polite">
+            <span id="circ-station-meta" class="meta-tag"></span>
+            <h2 id="circ-station-title">Rechter Vorhof</h2>
+            <p id="circ-station-short"></p>
+            <p id="circ-station-detail" class="small"></p>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Körperregion des Blutkörperchens</span>
+            <div id="circ-routes" class="preset-grid" role="group" aria-label="Route durch eine Körperregion wählen">
+              <button type="button" data-route="beine" aria-pressed="true">Beine</button>
+              <button type="button" data-route="kopf" aria-pressed="false">Kopf &amp; Gehirn</button>
+              <button type="button" data-route="arme" aria-pressed="false">Arme</button>
+              <button type="button" data-route="rumpf" aria-pressed="false">Rumpf &amp; Organe</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Kreislauf hervorheben</span>
+            <div class="segments full-width" role="group" aria-label="Kreislauf-Filter">
+              <button type="button" data-circ-filter="all" aria-pressed="true" aria-label="Beide Kreisläufe anzeigen">Alle (Acht)</button>
+              <button type="button" data-circ-filter="lunge" aria-pressed="false" aria-label="Lungenkreislauf hervorheben">Lunge</button>
+              <button type="button" data-circ-filter="koerper" aria-pressed="false" aria-label="Körperkreislauf hervorheben">Körper</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Farbdarstellung des Blutes</span>
+            <div class="segments full-width" role="group" aria-label="Farbcodierung wählen">
+              <button type="button" data-color-mode="didactic" aria-pressed="true">Merkfarben (Rot/Blau)</button>
+              <button type="button" data-color-mode="natural" aria-pressed="false">Echte Rottöne</button>
+            </div>
+          </div>
+
+          <div class="route-strip" aria-label="Vollständiger Weg des Blutes">
+            <strong>Vollständiger Weg (geschlossener Kreislauf):</strong>
+            <ol id="circ-path-list" class="path-list"></ol>
+          </div>
+        </aside>
+      </div>
+
+      <div class="observation">
+        <details id="circ-exercise">
+          <summary>Übung: Arterie, Vene und Gasaustausch</summary>
+          <p class="small">Prüfe dein Wissen über Lungen- und Körperkreislauf. Achte genau auf die Fließrichtung!</p>
+          <div class="exercise-box">
+            <p id="circ-ex-count" class="small"></p>
+            <p id="circ-ex-prompt" class="exercise-prompt"></p>
+            <div id="circ-ex-choices" class="choices" role="group" aria-labelledby="circ-ex-prompt"></div>
+            <p id="circ-ex-feedback" class="feedback" role="status"></p>
+            <div class="choices exercise-nav">
+              <button type="button" id="circ-ex-prev">‹ Vorige Frage</button>
+              <button type="button" id="circ-ex-next">Nächste Frage ›</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- STATION 4: Ruhe und körperliche Belastung -->
+    <section id="belastung" class="view" aria-label="Ruhe und körperliche Belastung" hidden>
+      <div class="museum experiment">
+        <figure class="exhibit">
+          <div class="load-stage">
+            <div class="load-pane">
+              <div class="pane-head">
+                <strong>Herzschlag</strong>
+                <span id="load-heart-badge" class="numeric">ca. 72 / min</span>
+              </div>
+              <svg id="load-heart-svg" role="img" aria-label="Synchron mit der gewählten Aktivität schlagendes Herzmodell."></svg>
+            </div>
+            <div class="load-pane">
+              <div class="pane-head">
+                <strong>Sauerstoffversorgung im Muskel</strong>
+                <span id="load-flow-badge" class="numeric">1,0× Ruhe</span>
+              </div>
+              <svg id="load-muscle-svg" role="img" aria-label="Blutgefäß und Beinmuskulatur: Bei höherer Belastung strömen rote Blutkörperchen schneller durch die Kapillare und geben mehr Sauerstoff an die arbeitenden Muskelzellen ab."></svg>
+            </div>
+          </div>
+          <figcaption>Gekoppelte Darstellung: Höherer Sauerstoffbedarf der Muskeln führt zu schnellerem Herzschlag und größerem Bluttransport</figcaption>
+        </figure>
+
+        <aside class="side controls" aria-label="Körperliche Aktivität steuern">
+          <div class="field">
+            <span class="field-label">Aktivität wählen</span>
+            <div id="activity-presets" class="preset-grid" role="group" aria-label="Alltagsaktivität wählen"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="activity-range">Körperliche Belastung</label>
+              <output id="activity-value" for="activity-range">Ruhe</output>
+            </div>
+            <input id="activity-range" type="range" min="0" max="100" step="1" value="0">
+            <div class="range-ends" aria-hidden="true"><span>Ruhe</span><span>Starke Bewegung</span></div>
+          </div>
+
+          <button id="load-play" type="button" class="primary">Simulation anhalten</button>
+
+          <div class="readouts" aria-live="polite">
+            <div class="readout-block">
+              <div class="readout-title">
+                <strong>Sauerstoffbedarf der Muskeln</strong>
+                <span id="load-demand-text">niedrig</span>
+              </div>
+              <div class="meter"><span id="load-demand-meter"></span></div>
+            </div>
+
+            <div class="readout-block">
+              <div class="readout-title">
+                <strong>Beispiel-Herzfrequenz</strong>
+                <span id="load-bpm-text" class="numeric">ca. 72 Schläge/min</span>
+              </div>
+              <p id="load-beat-duration" class="small numeric">Ein Herzschlag dauert ca. 0,83 s.</p>
+            </div>
+
+            <div class="readout-block">
+              <div class="readout-title">
+                <strong>Bluttransport pro Minute</strong>
+                <span id="load-transport-text" class="numeric">ca. 1,0× Ruhe</span>
+              </div>
+              <div class="meter"><span id="load-transport-meter"></span></div>
+            </div>
+          </div>
+
+          <div class="specimen-info compact" aria-live="polite">
+            <p id="load-description"></p>
+            <p class="model-caveat">Orientierende Beispielwerte. Die eigene Herzfrequenz hängt von Alter, Trainingszustand und Tagesform ab – keine medizinischen Grenzwerte.</p>
+            <details class="deep-box">
+              <summary>Vertiefung (ab Jg. 7/8): Schlagvolumen &amp; Training</summary>
+              <p id="load-deep-text">Bei Belastung steigt nicht nur die Herzfrequenz, sondern das Herz pumpt auch pro Schlag etwas mehr Blut aus (größeres Schlagvolumen). Außerdem verkürzt sich vor allem die Entspannungs- und Füllungszeit (Diastole). Regelmäßiges Ausdauertraining kräftigt den Herzmuskel – ein trainiertes Herz kann in Ruhe langsamer schlagen und dennoch genug Blut fördern.</p>
+            </details>
+          </div>
+        </aside>
+      </div>
+
+      <div class="observation">
+        <div class="self-check">
+          <h2>Eigenversuch: Fühle deinen eigenen Puls</h2>
+          <p>Lege Zeige- und Mittelfinger locker an die Innenseite deines Handgelenks (unterhalb des Daumens) oder seitlich an den Hals. Zähle 15 Sekunden lang die Pulsschläge – zuerst im Sitzen, dann nach 20 Kniebeugen.</p>
+          <div class="pulse-tool">
+            <button id="pulse-timer-btn" type="button">15-Sekunden-Timer starten</button>
+            <span id="pulse-timer-display" class="numeric pulse-time" aria-live="polite">15 s</span>
+            <label for="pulse-count-input" class="pulse-label">Gezählt in 15 s:</label>
+            <input id="pulse-count-input" type="number" min="8" max="60" inputmode="numeric" placeholder="z. B. 18" aria-label="Gezählte Pulsschläge in 15 Sekunden">
+            <output id="pulse-calc-out" class="numeric pulse-out" aria-live="polite"></output>
+          </div>
+        </div>
+
+        <details id="load-exercise">
+          <summary>Übung: Zusammenhang von Belastung und Herzschlag prüfen</summary>
+          <div class="exercise-box">
+            <p id="load-ex-count" class="small"></p>
+            <p id="load-ex-prompt" class="exercise-prompt"></p>
+            <div id="load-ex-choices" class="choices" role="group" aria-labelledby="load-ex-prompt"></div>
+            <p id="load-ex-feedback" class="feedback" role="status"></p>
+            <div class="choices exercise-nav">
+              <button type="button" id="load-ex-prev">‹ Vorige Frage</button>
+              <button type="button" id="load-ex-next">Nächste Frage ›</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Durchgängige „Stimmt das?“-Karten zu typischen Fehlvorstellungen -->
+    <details id="quiz" class="quiz">
+      <summary>Stimmt das? – Typische Vorstellungen prüfen</summary>
+      <div class="quiz-card">
+        <p id="quiz-count" class="small"></p>
+        <h2 id="quiz-statement" tabindex="-1"></h2>
+        <div class="choices" role="group" aria-labelledby="quiz-statement">
+          <button type="button" data-answer="true">Stimmt</button>
+          <button type="button" data-answer="false">Stimmt nicht</button>
+        </div>
+        <p id="quiz-feedback" class="feedback" role="status"></p>
+        <div class="quiz-foot">
+          <button type="button" id="quiz-check" class="quiet" hidden></button>
+          <div class="choices quiz-nav">
+            <button type="button" id="prev-card">‹ Vorige Karte</button>
+            <button type="button" id="next-card">Nächste Karte ›</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <footer class="foot-nav">
+      <button id="foot-prev" type="button" hidden></button>
+      <span class="foot-note">Interaktives Lernmodell · IGS Naturwissenschaften 5/6 (mit Vertiefung)</span>
+      <button id="foot-next" type="button" class="primary">Weiter: Aktiver Herzschlag ›</button>
+    </footer>
+
+    <dialog id="limits-dialog" aria-labelledby="limits-title">
+      <h2 id="limits-title">Was das Modell vereinfacht</h2>
+      <ul>
+        <li>Die anatomischen Präparatbilder (Schnittpräparat und Ganzkörperansicht) sind KI-generierte Lehrillustrationen, keine medizinischen Aufnahmen. Zur Übersichtlichkeit fehlen Herzbeutel, Herzkranzgefäße im Detail und umgebende Organe.</li>
+        <li>Die bewegte Herzschlag-Ansicht ist eine vereinfachte zweidimensionale Funktionsdarstellung im Stil des Schnittpräparats. In Wirklichkeit liegen die vier Klappen räumlich versetzt und das Herz zieht sich dreidimensional leicht schraubenförmig zusammen.</li>
+        <li>Das Gefäßsystem im Ganzkörperbild zeigt die wichtigsten Hauptbahnen und exemplarische Kapillarnetze. Ein echter Körper enthält tausende Kilometer feinster Blutgefäße.</li>
+        <li>Die blaue Farbe für sauerstoffarmes Blut ist eine didaktische Merkfarbe zur besseren Unterscheidung – in Wirklichkeit ist menschliches Blut immer rot (hellrot bis dunkelrot). Über „Echte Rottöne“ lässt sich das direkt vergleichen.</li>
+        <li>Die Herzfrequenz- und Transportwerte bei Ruhe und Belastung sind gerundete, orientierende Beispielwerte ohne medizinische Grenzwerte und ersetzen keine ärztliche Beratung.</li>
+      </ul>
+      <form method="dialog"><button class="primary" autofocus>Verstanden</button></form>
+    </dialog>
+
+    <noscript>
+      <p class="noscript">Für die interaktive Auswahl der Herzstrukturen, die Herzschlag-Animation und den Blutkreislauf muss JavaScript aktiviert sein.</p>
+    </noscript>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
