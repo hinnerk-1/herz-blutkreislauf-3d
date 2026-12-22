@@ -1,13 +1,9 @@
 import { createAnatomyStage } from './src/anatomy-view.js';
 import { createCirculationView } from './src/circulation-view.js';
 import {
-  ANATOMY_EXERCISES,
-  CIRCULATION_EXERCISES,
   DEFAULT_VISIBLE_STRUCTURE_IDS,
   HEART_STRUCTURES,
-  HEARTBEAT_SEQUENCE,
-  LOAD_EXERCISES,
-  QUIZ_CARDS,
+  MODEL_FACTS,
   STATIONS,
 } from './src/content.mjs';
 import { createHeartbeatView } from './src/heartbeat-view.js';
@@ -114,8 +110,7 @@ function showStation(id, focusHeading = true) {
   $('foot-next').textContent = next ? `Weiter: ${next.title} ›` : '';
 
   setMenuOpen(false);
-  $('quiz').open = false;
-  showQuizCard(station.defaultCard);
+  renderFacts(id);
 
   if (id === 'anatomie') {
     requestAnimationFrame(() => anatomyStage.refresh());
@@ -668,222 +663,31 @@ reducedMotion.addEventListener('change', () => {
 });
 
 // =========================================================================
-// 7. INTERAKTIVE ÜBUNGEN MIT SOFORTIGER RÜCKMELDUNG
+// 7. FEHLVORSTELLUNGEN IM MODELL AUFLÖSEN
+// Jede Sachaussage gehört zu einer Station; „Im Modell zeigen“ stellt den
+// passenden Modellzustand her (Struktur, Phase, Farbdarstellung, Belastung).
 // =========================================================================
-function createChoiceExercise({ items, countEl, promptEl, choicesEl, feedbackEl, prevBtn, nextBtn, onCorrect }) {
-  let idx = 0;
-  const selected = new Map();
-
-  function render() {
-    const item = items[idx];
-    countEl.textContent = `Frage ${idx + 1} von ${items.length}`;
-    promptEl.textContent = item.prompt;
-    choicesEl.replaceChildren();
-    const chosen = selected.get(idx);
-
-    for (const opt of item.options) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = opt.label;
-      btn.setAttribute('aria-pressed', String(chosen === opt.id));
-      btn.addEventListener('click', () => {
-        selected.set(idx, opt.id);
-        render();
-        choicesEl.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-        if (opt.id === item.answer && onCorrect) onCorrect(item);
-      });
-      choicesEl.append(btn);
-    }
-
-    if (chosen === undefined) {
-      feedbackEl.textContent = '';
-    } else if (chosen === item.answer) {
-      feedbackEl.textContent = `Richtig! ${item.explain}`;
-    } else {
-      feedbackEl.textContent = `Noch nicht ganz. ${item.explain}`;
-    }
-
-    prevBtn.disabled = idx === 0;
-    retry.hidden = !selected.size;
-    nextBtn.disabled = idx === items.length - 1;
-  }
-
-  prevBtn.addEventListener('click', () => {
-    if (idx > 0) {
-      idx -= 1;
-      render();
-    }
-  });
-  nextBtn.addEventListener('click', () => {
-    if (idx < items.length - 1) {
-      idx += 1;
-      render();
-    }
-  });
-
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.textContent = 'Übung wiederholen';
-  retry.addEventListener('click', () => {
-    idx = 0;
-    selected.clear();
-    render();
-    choicesEl.firstElementChild.focus();
-  });
-  nextBtn.after(retry);
-  render();
-}
-
-createChoiceExercise({
-  items: ANATOMY_EXERCISES,
-  countEl: $('an-ex-count'),
-  promptEl: $('an-ex-prompt'),
-  choicesEl: $('an-ex-choices'),
-  feedbackEl: $('an-ex-feedback'),
-  prevBtn: $('an-ex-prev'),
-  nextBtn: $('an-ex-next'),
-  onCorrect: (item) => {
-    if (item.highlightId) selectStructure(item.highlightId);
-  },
-});
-
-createChoiceExercise({
-  items: CIRCULATION_EXERCISES,
-  countEl: $('circ-ex-count'),
-  promptEl: $('circ-ex-prompt'),
-  choicesEl: $('circ-ex-choices'),
-  feedbackEl: $('circ-ex-feedback'),
-  prevBtn: $('circ-ex-prev'),
-  nextBtn: $('circ-ex-next'),
-  onCorrect: (item) => {
-    if (item.stationId) {
-      const st = CIRCULATION_STATIONS.find((s) => s.id === item.stationId);
-      if (st) {
-        circPlaying = false;
-        circU = (st.tStart + st.tEnd) / 2;
-        renderCirculation();
-        updateCircControls();
-      }
-    }
-  },
-});
-
-createChoiceExercise({
-  items: LOAD_EXERCISES,
-  countEl: $('load-ex-count'),
-  promptEl: $('load-ex-prompt'),
-  choicesEl: $('load-ex-choices'),
-  feedbackEl: $('load-ex-feedback'),
-  prevBtn: $('load-ex-prev'),
-  nextBtn: $('load-ex-next'),
-  onCorrect: (item) => {
-    if (item.applyLevel !== undefined) {
-      activityLevel = item.applyLevel;
-      renderLoad(0);
-      updateLoadControls();
-    }
-  },
-});
-
-// Station 2 Reihenfolge-Übung (Herzschlag)
-let seqIndex = 0;
-const seqOrder = [2, 0, 3, 1];
-const seqChoices = $('hb-seq-choices');
-
-function buildHeartbeatSequence() {
-  seqIndex = 0;
-  $('hb-seq-ordered').replaceChildren();
-  $('hb-seq-feedback').textContent = '';
-  $('hb-seq-retry').hidden = true;
-  seqChoices.replaceChildren();
-
-  for (const rawIdx of seqOrder) {
-    const stepItem = HEARTBEAT_SEQUENCE[rawIdx];
+function renderFacts(stationId) {
+  const items = MODEL_FACTS.filter((f) => f.station === stationId);
+  $('facts').hidden = !items.length;
+  $('facts-list').replaceChildren(...items.map((f) => {
+    const li = document.createElement('li');
+    const head = document.createElement('strong');
+    head.textContent = f.fact;
+    const text = document.createElement('p');
+    text.textContent = f.explanation;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = stepItem.label;
-    btn.addEventListener('click', () => {
-      const expected = HEARTBEAT_SEQUENCE[seqIndex];
-      if (stepItem.id !== expected.id) {
-        $('hb-seq-feedback').textContent =
-          seqIndex === 0
-            ? 'Beginne mit den entspannten Kammern: Wie gelangt das Blut zuerst hinein?'
-            : 'Dieser Schritt folgt später. Was bewirkt der letzte gewählte Schritt als Nächstes?';
-        return;
-      }
-      const li = document.createElement('li');
-      li.textContent = stepItem.label;
-      $('hb-seq-ordered').append(li);
-      btn.hidden = true;
-      seqIndex += 1;
-      const done = seqIndex === HEARTBEAT_SEQUENCE.length;
-      $('hb-seq-feedback').textContent = `Richtig! ${stepItem.explain}${done ? ' Der Herzzyklus ist vollständig.' : ''}`;
-      $('hb-seq-retry').hidden = false;
-      const nextFocus = [...seqChoices.children].find((el) => !el.hidden) || $('hb-seq-retry');
-      nextFocus.focus({ preventScroll: true });
-    });
-    seqChoices.append(btn);
-  }
+    btn.className = 'quiet';
+    btn.textContent = `${f.showLabel} ›`;
+    btn.addEventListener('click', () => showInModel(f.action));
+    li.append(head, text, btn);
+    return li;
+  }));
 }
 
-$('hb-seq-retry').addEventListener('click', () => {
-  buildHeartbeatSequence();
-  seqChoices.firstElementChild?.focus({ preventScroll: true });
-});
-
-// =========================================================================
-// 8. „STIMMT DAS?“-KARTEN MIT DIREKTEM MODELLSPRUNG
-// =========================================================================
-let quizIndex = 0;
-const quizAnswers = new Map();
-
-function showQuizCard(index) {
-  quizIndex = Math.max(0, Math.min(QUIZ_CARDS.length - 1, index));
-  const card = QUIZ_CARDS[quizIndex];
-  $('quiz-count').textContent = `Karte ${quizIndex + 1} von ${QUIZ_CARDS.length}`;
-  $('quiz-statement').textContent = `„${card.statement}“`;
-  $('prev-card').disabled = quizIndex === 0;
-  $('next-card').disabled = quizIndex === QUIZ_CARDS.length - 1;
-  renderQuizAnswer();
-}
-
-function renderQuizAnswer() {
-  const card = QUIZ_CARDS[quizIndex];
-  const ans = quizAnswers.get(quizIndex);
-  if (ans === undefined) {
-    $('quiz-feedback').textContent = '';
-    $('quiz-check').hidden = true;
-  } else {
-    const verdict = ans === card.correct ? 'Richtig!' : 'Überlege noch einmal:';
-    $('quiz-feedback').textContent = `${verdict} ${card.explanation}`;
-    $('quiz-check').textContent = card.checkLabel;
-    $('quiz-check').hidden = false;
-  }
-  for (const btn of document.querySelectorAll('[data-answer]')) {
-    btn.setAttribute('aria-pressed', String(ans !== undefined && String(ans) === btn.dataset.answer));
-  }
-}
-
-for (const btn of document.querySelectorAll('[data-answer]')) {
-  btn.addEventListener('click', () => {
-    quizAnswers.set(quizIndex, btn.dataset.answer === 'true');
-    renderQuizAnswer();
-  });
-}
-
-$('prev-card').addEventListener('click', () => {
-  showQuizCard(quizIndex - 1);
-  $('quiz-statement').focus({ preventScroll: true });
-});
-$('next-card').addEventListener('click', () => {
-  showQuizCard(quizIndex + 1);
-  $('quiz-statement').focus({ preventScroll: true });
-});
-
-$('quiz-check').addEventListener('click', () => {
-  const act = QUIZ_CARDS[quizIndex].action;
-  if (!act) return;
-  showStation(act.station);
+function showInModel(act) {
+  window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
 
   if (act.station === 'anatomie' && act.structureId) {
     selectStructure(act.structureId);
@@ -914,7 +718,7 @@ $('quiz-check').addEventListener('click', () => {
     renderLoad(0);
     updateLoadControls();
   }
-});
+}
 
 // =========================================================================
 // Auf dem Telefon bleiben die wichtigsten Tasten direkt unter dem Modell.
@@ -937,7 +741,6 @@ placeControls();
 
 // Startzustand herstellen
 selectStructure(HEART_STRUCTURES[0].id);
-buildHeartbeatSequence();
 updateHbControls();
 renderHeartbeat(0);
 updateCircControls();

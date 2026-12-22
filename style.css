@@ -880,7 +880,7 @@ figcaption {
   color: var(--deep);
 }
 
-/* Beobachtung, Übungen & „Stimmt das?“ */
+/* Beobachtung und Sachaussagen */
 .observation {
   margin-top: 16px;
   padding-top: 16px;
@@ -903,101 +903,48 @@ summary {
   padding: 8px 0;
 }
 
-.exercise-box {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--white);
-  display: grid;
-  gap: 12px;
-  max-width: 740px;
-}
-
-.exercise-prompt {
-  font-weight: 650;
-}
-
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.choices button {
-  flex: 1 1 180px;
-  text-align: left;
-}
-
-.exercise-nav {
-  justify-content: space-between;
-}
-
-.exercise-nav button {
-  flex: 0 1 auto;
-  text-align: center;
-}
-
-.ordered {
-  margin: 0;
-  padding-inline-start: 24px;
-  display: grid;
-  gap: 4px;
-}
-
-.ordered:empty,
-.feedback:empty {
-  display: none;
-}
-
-.feedback {
-  font-size: 0.94rem;
-  color: var(--ink);
-  padding: 8px 12px;
-  border-left: 3px solid var(--teal);
-  background: rgba(8, 108, 104, 0.06);
-}
-
-/* „Stimmt das?“-Karten */
-.quiz {
+/* Fehlvorstellungen, im Modell aufgelöst */
+.facts {
   margin-top: 16px;
-  padding-top: 8px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
-.quiz-card {
-  width: min(100%, 720px);
-  padding: 16px;
-  border: 1px solid var(--teal);
-  border-radius: 12px;
-  background: var(--white);
-  display: grid;
-  gap: 12px;
-}
-
-.quiz-card h2 {
+.facts h2 {
   font-size: 1.2rem;
 }
 
-.quiz-card .choices button {
-  text-align: center;
+.facts-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px 24px;
 }
 
-.quiz-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
+.facts-list li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--teal);
 }
 
-.quiz-nav {
-  margin-left: auto;
+.facts-list p {
+  color: var(--muted);
+  max-width: 62ch;
 }
 
-.quiz-nav button {
-  flex: 0 1 auto;
+.facts-list button {
+  justify-self: start;
+  margin-top: 4px;
+  padding-inline: 0;
+}
+
+.facts-list button:hover {
+  background: none;
+  color: var(--teal);
 }
 
 /* Fußzeile */

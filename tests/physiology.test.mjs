@@ -2,12 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  ANATOMY_EXERCISES,
-  CIRCULATION_EXERCISES,
   HEART_STRUCTURES,
-  HEARTBEAT_SEQUENCE,
-  LOAD_EXERCISES,
-  QUIZ_CARDS,
+  MODEL_FACTS,
   STATIONS,
 } from '../src/content.mjs';
 import {
@@ -142,7 +138,7 @@ test('Belastungsmodell: Monoton steigende, realistische Werte ohne Extrem-Fantas
   assert.ok(sprint.diastoleShare < rest.diastoleShare, 'Diastolenanteil sinkt bei hoher Herzfrequenz stärker');
 });
 
-test('Didaktische Inhalte: Alle 12 Herzstrukturen, 4 Stationen, Übungen und 7 Stimmt-das-Karten sind konsistent', () => {
+test('Didaktische Inhalte: 12 Herzstrukturen, 4 Stationen, alle 5 Fehlvorstellungen im Modell aufgelöst', () => {
   assert.equal(STATIONS.length, 4);
   assert.equal(HEART_STRUCTURES.length, 12);
   for (const s of HEART_STRUCTURES) {
@@ -150,17 +146,16 @@ test('Didaktische Inhalte: Alle 12 Herzstrukturen, 4 Stationen, Übungen und 7 S
     assert.ok(s.anchor[1] > 0.05 && s.anchor[1] < 0.95, `Anker y außer Bereich bei ${s.id}`);
     assert.ok(s.text.length > 20 && s.deep.length > 20, `Text oder Vertiefung fehlt bei ${s.id}`);
   }
-  assert.equal(HEARTBEAT_SEQUENCE.length, 4);
-  assert.ok(ANATOMY_EXERCISES.length >= 4);
-  assert.ok(CIRCULATION_EXERCISES.length >= 4);
-  assert.ok(LOAD_EXERCISES.length >= 2);
-  assert.equal(QUIZ_CARDS.length, 7);
-
-  // Prüfe, dass alle 5 Pflicht-Fehlvorstellungen in den Stimmt-das-Karten vorkommen
-  const combined = QUIZ_CARDS.map((c) => c.statement.toLowerCase()).join(' | ');
-  assert.ok(combined.includes('arterien') && combined.includes('sauerstoffreiches'));
-  assert.ok(combined.includes('blau'));
-  assert.ok(combined.includes('einzigen pumpe'));
+  const ids = new Set(STATIONS.map((s) => s.id));
+  for (const f of MODEL_FACTS) {
+    assert.ok(ids.has(f.station) && f.action.station === f.station, `Station passt nicht: ${f.fact}`);
+    assert.ok(f.showLabel && f.explanation.length > 40);
+  }
+  // Alle 5 Pflicht-Fehlvorstellungen werden durch eine Sachaussage mit Modellzustand aufgelöst
+  const combined = MODEL_FACTS.map((f) => `${f.fact} ${f.explanation}`.toLowerCase()).join(' | ');
+  assert.ok(combined.includes('arterie') && combined.includes('fließrichtung'));
+  assert.ok(combined.includes('blau') && combined.includes('rot'));
+  assert.ok(combined.includes('doppelpumpe'));
   assert.ok(combined.includes('herzklappen') && combined.includes('muskeln'));
   assert.ok(combined.includes('lungen- und körperkreislauf'));
 });

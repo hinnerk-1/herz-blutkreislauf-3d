@@ -32,7 +32,7 @@
 
     <div class="headline">
       <h1 id="question" tabindex="-1">Wie ist das Herz aufgebaut?</h1>
-      <p id="subtitle">Tippe einen Bereich am Schnittpräparat an und finde heraus, welche Aufgabe er erfüllt.</p>
+      <p id="subtitle"></p>
     </div>
 
     <!-- STATION 1: Anatomisches Herzmodell -->
@@ -81,22 +81,6 @@
         </aside>
       </div>
 
-      <div class="observation">
-        <details id="anatomy-exercise">
-          <summary>Übung: Welche Herzstruktur übernimmt diese Aufgabe?</summary>
-          <p class="small">Wähle die passende Struktur. Die Rückmeldung zeigt dir die Stelle direkt am Präparat.</p>
-          <div class="exercise-box">
-            <p id="an-ex-count" class="small"></p>
-            <p id="an-ex-prompt" class="exercise-prompt"></p>
-            <div id="an-ex-choices" class="choices" role="group" aria-labelledby="an-ex-prompt"></div>
-            <p id="an-ex-feedback" class="feedback" role="status"></p>
-            <div class="choices exercise-nav">
-              <button type="button" id="an-ex-prev">‹ Vorige Frage</button>
-              <button type="button" id="an-ex-next">Nächste Frage ›</button>
-            </div>
-          </div>
-        </details>
-      </div>
     </section>
 
     <!-- STATION 2: Aktiver Herzschlag -->
@@ -181,8 +165,8 @@
           </div>
 
           <div class="field fault-field">
-            <button id="hb-fault" type="button" aria-pressed="false">Wozu Klappen? Undichte Segelklappen testen</button>
-            <p id="hb-fault-note" class="small" hidden>Test aktiv: Beide Segelklappen schließen beim Pumpen nicht dicht. Ein Teil des Blutes fließt zurück in die Vorhöfe. So gelangt weniger Blut in Lunge und Körper.</p>
+            <button id="hb-fault" type="button" aria-pressed="false">Undichte Segelklappen zeigen</button>
+            <p id="hb-fault-note" class="small" hidden>Undicht: Beide Segelklappen schließen beim Pumpen nicht dicht. Ein Teil des Blutes fließt zurück in die Vorhöfe. So gelangt weniger Blut in Lunge und Körper.</p>
           </div>
         </aside>
       </div>
@@ -190,14 +174,6 @@
       <div class="observation">
         <h2>Wie entsteht der Herzschlag-Rhythmus?</h2>
         <p>Die vier Herzklappen haben keine eigenen Muskeln. Sie funktionieren wie selbstschließende Einwegventile: Ist der Druck vor der Klappe höher als dahinter, öffnet sie sich. Steigt der Druck dahinter über den Druck davor, schließt sie sich.</p>
-        <details id="hb-sequence">
-          <summary>Übung: Bringe einen Herzschlag in die richtige Reihenfolge</summary>
-          <p class="small">Was passiert beim Füllen und Pumpen nacheinander? Wähle die vier Schritte in der richtigen Reihenfolge.</p>
-          <ol id="hb-seq-ordered" class="ordered" aria-label="Deine Reihenfolge"></ol>
-          <div id="hb-seq-choices" class="choices"></div>
-          <p id="hb-seq-feedback" class="feedback" role="status"></p>
-          <button type="button" id="hb-seq-retry" hidden>Übung wiederholen</button>
-        </details>
       </div>
     </section>
 
@@ -287,22 +263,6 @@
         </aside>
       </div>
 
-      <div class="observation">
-        <details id="circ-exercise">
-          <summary>Übung: Arterie, Vene und Gasaustausch</summary>
-          <p class="small">Prüfe dein Wissen über Lungen- und Körperkreislauf. Achte genau auf die Fließrichtung!</p>
-          <div class="exercise-box">
-            <p id="circ-ex-count" class="small"></p>
-            <p id="circ-ex-prompt" class="exercise-prompt"></p>
-            <div id="circ-ex-choices" class="choices" role="group" aria-labelledby="circ-ex-prompt"></div>
-            <p id="circ-ex-feedback" class="feedback" role="status"></p>
-            <div class="choices exercise-nav">
-              <button type="button" id="circ-ex-prev">‹ Vorige Frage</button>
-              <button type="button" id="circ-ex-next">Nächste Frage ›</button>
-            </div>
-          </div>
-        </details>
-      </div>
     </section>
 
     <!-- STATION 4: Ruhe und körperliche Belastung -->
@@ -395,42 +355,14 @@
           </div>
         </div>
 
-        <details id="load-exercise">
-          <summary>Übung: Zusammenhang von Belastung und Herzschlag prüfen</summary>
-          <div class="exercise-box">
-            <p id="load-ex-count" class="small"></p>
-            <p id="load-ex-prompt" class="exercise-prompt"></p>
-            <div id="load-ex-choices" class="choices" role="group" aria-labelledby="load-ex-prompt"></div>
-            <p id="load-ex-feedback" class="feedback" role="status"></p>
-            <div class="choices exercise-nav">
-              <button type="button" id="load-ex-prev">‹ Vorige Frage</button>
-              <button type="button" id="load-ex-next">Nächste Frage ›</button>
-            </div>
-          </div>
-        </details>
       </div>
     </section>
 
-    <!-- Durchgängige „Stimmt das?“-Karten zu typischen Fehlvorstellungen -->
-    <details id="quiz" class="quiz">
-      <summary>Stimmt das? – Typische Vorstellungen prüfen</summary>
-      <div class="quiz-card">
-        <p id="quiz-count" class="small"></p>
-        <h2 id="quiz-statement" tabindex="-1"></h2>
-        <div class="choices" role="group" aria-labelledby="quiz-statement">
-          <button type="button" data-answer="true">Stimmt</button>
-          <button type="button" data-answer="false">Stimmt nicht</button>
-        </div>
-        <p id="quiz-feedback" class="feedback" role="status"></p>
-        <div class="quiz-foot">
-          <button type="button" id="quiz-check" class="quiet" hidden></button>
-          <div class="choices quiz-nav">
-            <button type="button" id="prev-card">‹ Vorige Karte</button>
-            <button type="button" id="next-card">Nächste Karte ›</button>
-          </div>
-        </div>
-      </div>
-    </details>
+    <!-- Fehlvorstellungen, aufgelöst im Modell: Sachaussagen zur aktuellen Station -->
+    <section id="facts" class="facts" aria-labelledby="facts-title">
+      <h2 id="facts-title">Im Modell gezeigt</h2>
+      <ul id="facts-list" class="facts-list"></ul>
+    </section>
 
     <footer class="foot-nav">
       <button id="foot-prev" type="button" hidden></button>

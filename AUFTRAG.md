@@ -20,11 +20,11 @@ Interaktives naturwissenschaftliches Lernmodell zu **Herz und Blutkreislauf** f�
 5. **Lungen- und Körperkreislauf (Station 3)**
    - Ganzkörperillustration mit kurzer Hose als Hintergrund + animiertes, vereinfachtes Gefäßsystem mit Verzweigungen in Kopf, beide Arme, Rumpf/Organe und beide Beine.
    - Verfolgen eines einzelnen roten Blutkörperchens über den vollständigen Weg (`Körpervenen → Hohlvenen → rechter Vorhof → rechte Kammer → Lungenarterien → Lungenkapillaren → Lungenvenen → linker Vorhof → linke Kammer → Aorta → Körperkapillaren`).
-   - Eindeutige Kennzeichnung von sauerstoffreichem und sauerstoffarmem Blut, ausdrücklicher Hinweis zur blauen Merkfarbe + direkter Umschalter auf realistische Rottöne, gekoppelter Gasaustausch-Detailblick (Lungen- & Körperkapillare) und Arterie/Vene-Übung.
+   - Eindeutige Kennzeichnung von sauerstoffreichem und sauerstoffarmem Blut, ausdrücklicher Hinweis zur blauen Merkfarbe + direkter Umschalter auf realistische Rottöne, gekoppelter Gasaustausch-Detailblick (Lungen- & Körperkapillare) und Arterie/Vene-Erklärung am Weg.
 6. **Ruhe und körperliche Belastung (Station 4)**
-   - Wechsel zwischen Ruhe, Gehen, Laufen, Sprint + stufenloser Regler; gekoppeltes schlagendes Herzmodell und Muskel-Sauerstoffversorgung ohne ungesicherte medizinische Grenzwerte; 15-Sekunden-Eigenversuch zum Pulsmessen + Übung.
-7. **Didaktik & Fehlvorstellungen**
-   - 4-stufiger Lernweg, 4 kontextbezogene Übungen mit unmittelbarer begründeter Rückmeldung, 7 „Stimmt das?“-Karten zu allen fünf geforderten Fehlvorstellungen mit direktem Modellsprung sowie Modellgrenzen-Dialog.
+   - Wechsel zwischen Ruhe, Gehen, Laufen, Sprint + stufenloser Regler; gekoppeltes schlagendes Herzmodell und Muskel-Sauerstoffversorgung ohne ungesicherte medizinische Grenzwerte; 15-Sekunden-Eigenversuch zum Pulsmessen.
+7. **Didaktik & Fehlvorstellungen** (seit 22.12.2026 darstellend, ohne Aufgaben)
+   - 4-stufiger Lernweg und Modellgrenzen-Dialog. Übungen, Reihenfolgeübung und „Stimmt das?“-Karten sind entfernt. Die fünf geforderten Fehlvorstellungen stehen als Sachaussagen „Im Modell gezeigt“ an der passenden Station; ein Knopf stellt jeweils den Modellzustand her, der sie widerlegt (Scheidewand, Klappen in Zeitlupe, Lungenarterien, echte Rottöne, geschlossene Acht).
 
 ## Geprüfte Technik & Abnahme (22.12.2026)
 - **Automatisierte Rechen- und Inhaltstests (`node --test tests/physiology.test.mjs`):** 7/7 bestanden (passive Klappenlogik streng aus Druckgradienten, keine gleichzeitige Öffnung beider Klappenpaare, Rückfluss bei Klappenfehler, exakte 11-Stationen-Reihenfolge & O₂-Wechsel, realistisches Belastungsmodell, Vollständigkeit aller 12 Strukturen & 5 Fehlvorstellungen).

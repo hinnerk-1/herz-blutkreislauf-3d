@@ -1,5 +1,5 @@
 // Didaktische Inhalte, kalibrierte Bildkoordinaten (geprüft am 2000×1333-Koordinatenraster),
-// Übungen mit begründeter Rückmeldung und „Stimmt das?“-Karten zu typischen Fehlvorstellungen.
+// und Sachaussagen zu typischen Fehlvorstellungen, die das Modell direkt zeigt.
 // Zielgruppe: Doppeljahrgang 5/6 der IGS Niedersachsen + einblendbare Vertiefung ab Jg. 7/8.
 
 export const STATIONS = [
@@ -9,8 +9,7 @@ export const STATIONS = [
     shortTitle: 'Anatomie',
     subtitle: 'Aufbau des Herzens als Doppelpumpe untersuchen',
     question: 'Wie ist das Herz aufgebaut?',
-    prompt: 'Tippe einen Bereich am Schnittpräparat an und finde heraus, welche Aufgabe er erfüllt.',
-    defaultCard: 0,
+    prompt: 'Zwei Vorhöfe, zwei Kammern und vier Klappen – jeder Bereich des Schnittpräparats lässt sich antippen.',
   },
   {
     id: 'herzschlag',
@@ -18,8 +17,7 @@ export const STATIONS = [
     shortTitle: 'Herzschlag',
     subtitle: 'Herzzyklus, Druckunterschiede und Herzklappen beobachten',
     question: 'Wie pumpt das Herz Blut in eine Richtung?',
-    prompt: 'Spiele den Herzschlag in Zeitlupe ab oder untersuche jede Phase Schritt für Schritt.',
-    defaultCard: 1,
+    prompt: 'Druckunterschiede öffnen und schließen die Klappen – in Zeitlupe oder Phase für Phase.',
   },
   {
     id: 'kreislauf',
@@ -27,8 +25,7 @@ export const STATIONS = [
     shortTitle: 'Kreislauf',
     subtitle: 'Den vollständigen Weg eines roten Blutkörperchens verfolgen',
     question: 'Welchen Weg nimmt das Blut durch deinen Körper?',
-    prompt: 'Verfolge ein rotes Blutkörperchen durch beide Kreisläufe und beobachte den Sauerstoffaustausch.',
-    defaultCard: 2,
+    prompt: 'Ein rotes Blutkörperchen auf seinem Weg durch Lungen- und Körperkreislauf.',
   },
   {
     id: 'belastung',
@@ -36,8 +33,7 @@ export const STATIONS = [
     shortTitle: 'Ruhe & Belastung',
     subtitle: 'Sauerstoffbedarf, Herzfrequenz und Bluttransport vergleichen',
     question: 'Warum schlägt dein Herz beim Sport schneller?',
-    prompt: 'Wechsle zwischen Ruhe und Bewegung und vergleiche Sauerstoffbedarf, Herzschlag und Blutstrom.',
-    defaultCard: 6,
+    prompt: 'Sauerstoffbedarf, Herzschlag und Blutstrom in Ruhe und bei Bewegung.',
   },
 ];
 
@@ -213,212 +209,57 @@ export const DEFAULT_VISIBLE_STRUCTURE_IDS = [
 ];
 
 /**
- * Station 1 Übung: Struktur-Aufgaben zuordnen (mit sofortiger begründeter Rückmeldung).
+ * Fehlvorstellungen, aufgelöst im Modell: Jede Sachaussage gehört zu einer Station
+ * und bringt das Modell mit „Im Modell zeigen“ in den passenden Zustand.
  */
-export const ANATOMY_EXERCISES = [
+export const MODEL_FACTS = [
   {
-    prompt: 'Welche Struktur verhindert, dass sich sauerstoffarmes und sauerstoffreiches Blut im Herzen vermischen?',
-    options: [
-      { id: 'herzscheidewand', label: 'Herzscheidewand' },
-      { id: 'taschenklappen', label: 'Taschenklappen' },
-      { id: 'hohlvenen', label: 'Hohlvenen' },
-    ],
-    answer: 'herzscheidewand',
-    explain: 'Die Herzscheidewand trennt rechte und linke Herzhälfte vollständig – deshalb arbeitet das Herz als Doppelpumpe.',
-    highlightId: 'herzscheidewand',
-  },
-  {
-    prompt: 'Welcher Raum hat die dickste Muskelwand, weil er Blut durch den ganzen Körper pumpen muss?',
-    options: [
-      { id: 'rechter-vorhof', label: 'Rechter Vorhof' },
-      { id: 'rechte-kammer', label: 'Rechte Herzkammer' },
-      { id: 'linke-kammer', label: 'Linke Herzkammer' },
-    ],
-    answer: 'linke-kammer',
-    explain: 'Die linke Herzkammer pumpt Blut über die Aorta bis in Kopf und Füße. Dafür braucht sie deutlich mehr Muskelkraft als die rechte Kammer, die nur bis zur Lunge pumpt.',
-    highlightId: 'herzmuskulatur',
-  },
-  {
-    prompt: 'Durch welches große Gefäß verlässt sauerstoffarmes Blut die rechte Herzkammer Richtung Lunge?',
-    options: [
-      { id: 'lungenarterie', label: 'Lungenarterie' },
-      { id: 'lungenvenen', label: 'Lungenvenen' },
-      { id: 'aorta', label: 'Aorta' },
-    ],
-    answer: 'lungenarterie',
-    explain: 'Die Lungenarterie führt vom Herzen weg (darum „Arterie“) und bringt das sauerstoffarme Blut in beide Lungenflügel.',
-    highlightId: 'lungenarterie',
-  },
-  {
-    prompt: 'Welche Klappen verhindern beim Zusammenziehen der Herzkammern, dass Blut in die Vorhöfe zurückfließt?',
-    options: [
-      { id: 'segelklappen', label: 'Segelklappen' },
-      { id: 'taschenklappen', label: 'Taschenklappen' },
-      { id: 'herzscheidewand', label: 'Herzscheidewand' },
-    ],
-    answer: 'segelklappen',
-    explain: 'Die Segelklappen sitzen zwischen Vorhöfen und Kammern. Sobald der Kammerdruck steigt, werden sie passiv zugedrückt und von Sehnenfäden gehalten.',
-    highlightId: 'segelklappen',
-  },
-];
-
-/**
- * Station 2 Übung: Ablauf eines Herzschlags in die richtige Reihenfolge bringen.
- */
-export const HEARTBEAT_SEQUENCE = [
-  {
-    id: 'fill',
-    label: 'Kammermuskeln sind entspannt – Segelklappen öffnen sich, Kammern füllen sich',
-    explain: 'Bei entspannten Kammern ist der Druck niedrig; der höhere Druck in den Vorhöfen öffnet die Segelklappen passiv.',
-  },
-  {
-    id: 'close-av',
-    label: 'Kammermuskeln spannen sich an – steigender Druck schließt die Segelklappen',
-    explain: 'Sobald der Druck in den Kammern höher ist als in den Vorhöfen, schlagen die Segelklappen passiv zu.',
-  },
-  {
-    id: 'eject',
-    label: 'Kammerdruck übersteigt Gefäßdruck – Taschenklappen öffnen sich, Blut strömt aus',
-    explain: 'Die sich verkleinernden Kammern drücken die Taschenklappen auf und treiben das Blut in Lungenarterie und Aorta.',
-  },
-  {
-    id: 'relax',
-    label: 'Kammermuskeln entspannen sich – zurückdrückendes Blut schließt die Taschenklappen',
-    explain: 'Sinkt der Kammerdruck unter den Gefäßdruck, schließen die Taschenklappen passiv und verhindern einen Rückfluss.',
-  },
-];
-
-/**
- * Station 3 Übung: Arterie vs. Vene & Sauerstoffgehalt (löst gezielt die Arterien-Fehlvorstellung auf).
- */
-export const CIRCULATION_EXERCISES = [
-  {
-    prompt: 'Ein rotes Blutkörperchen fließt aus der rechten Herzkammer in Richtung Lunge. Durch welches Gefäß strömt es?',
-    options: [
-      { id: 'la', label: 'Lungenarterie (sauerstoffarm)' },
-      { id: 'lv', label: 'Lungenvene (sauerstoffreich)' },
-      { id: 'ao', label: 'Aorta (sauerstoffreich)' },
-    ],
-    answer: 'la',
-    explain: 'Vom Herzen weg = Arterie. Da das Blut erst zur Lunge muss, um Sauerstoff aufzunehmen, führt die Lungenarterie sauerstoffarmes Blut.',
-    stationId: 'lungenarterien',
-  },
-  {
-    prompt: 'Wo nimmt ein rotes Blutkörperchen frischen Sauerstoff (O₂) aus der Atemluft auf und gibt Kohlenstoffdioxid (CO₂) ab?',
-    options: [
-      { id: 'lk', label: 'In den Lungenkapillaren' },
-      { id: 'hv', label: 'In der linken Herzkammer' },
-      { id: 'kk', label: 'In den Körperkapillaren' },
-    ],
-    answer: 'lk',
-    explain: 'Nur über die hauchdünnen Wände der Lungenkapillaren an den Lungenbläschen tritt Sauerstoff ins Blut über. Das Herz pumpt das Blut, tauscht aber selbst keinen Sauerstoff aus.',
-    stationId: 'lungenkapillaren',
-  },
-  {
-    prompt: 'Auf dem Rückweg von der Lunge zum linken Vorhof fließt das Blut durch die Lungenvenen. Wie ist es beladen?',
-    options: [
-      { id: 'reich', label: 'Sauerstoffreich (hellrot)' },
-      { id: 'arm', label: 'Sauerstoffarm (dunkelrot)' },
-      { id: 'blau', label: 'Ohne rote Blutkörperchen (blau)' },
-    ],
-    answer: 'reich',
-    explain: 'Das Blut kommt frisch aus den Lungenkapillaren und ist daher sauerstoffreich – trotzdem heißen die Gefäße Venen, weil sie zum Herzen hinführen.',
-    stationId: 'lungenvenen',
-  },
-  {
-    prompt: 'Wohin fließt das Blut, nachdem es in den Beinkapillaren Sauerstoff an die Muskeln abgegeben hat?',
-    options: [
-      { id: 'venen', label: 'Über Körpervenen und Hohlvene in den rechten Vorhof' },
-      { id: 'direkt-lunge', label: 'Direkt in die Lunge, ohne das Herz zu passieren' },
-      { id: 'aorta', label: 'Zurück durch die Aorta in die linke Kammer' },
-    ],
-    answer: 'venen',
-    explain: 'Lungen- und Körperkreislauf sind eine geschlossene Acht: Vom Körper kehrt das Blut immer zuerst in die rechte Herzhälfte zurück, die es zur Lunge pumpt.',
-    stationId: 'koerpervenen',
-  },
-];
-
-/**
- * Station 4 Übung: Vorhersagen zu Ruhe und Belastung.
- */
-export const LOAD_EXERCISES = [
-  {
-    prompt: 'Du rennst schnell eine Treppe hinauf. Warum schlägt dein Herz dabei deutlich schneller als beim ruhigen Sitzen?',
-    options: [
-      { id: 'o2', label: 'Die arbeitenden Muskeln brauchen mehr Sauerstoff – das Herz muss mehr Blut pro Minute transportieren' },
-      { id: 'raum', label: 'Im Körper entsteht bei Bewegung plötzlich doppelt so viel Blut' },
-      { id: 'klappen', label: 'Die Herzklappen schlagen beim Laufen von selbst schneller auf und zu' },
-    ],
-    answer: 'o2',
-    explain: 'Deine Blutmenge bleibt gleich – aber die Muskelzellen verbrauchen viel mehr Sauerstoff. Indem das Herz häufiger (und kräftiger) schlägt, kreist das Blut schneller zwischen Lunge und Muskeln.',
-    applyLevel: 1.0,
-  },
-  {
-    prompt: 'Wie verändert sich ein einzelner Herzschlag, wenn die Herzfrequenz von etwa 72 Schlägen pro Minute (Ruhe) auf rund 140 Schläge pro Minute (Laufen) steigt?',
-    options: [
-      { id: 'kuerzer', label: 'Jeder Herzschlag dauert deutlich kürzer – vor allem die Ruhe- und Füllungszeit verkürzt sich' },
-      { id: 'laenger', label: 'Jeder Herzschlag dauert länger, damit die Kammern mehr Zeit haben' },
-      { id: 'gleich', label: 'Die Dauer eines Herzschlags bleibt genau gleich' },
-    ],
-    answer: 'kuerzer',
-    explain: 'Bei etwa doppelter Schlagzahl pro Minute steht für jeden Schlag nur noch ungefähr die halbe Zeit zur Verfügung (von ca. 0,83 s auf ca. 0,43 s).',
-    applyLevel: 0.67,
-  },
-];
-
-/**
- * 7 „Stimmt das?“-Karten zu den fünf geforderten zentralen Fehlvorstellungen
- * plus zwei Kernzusammenhängen (Wanddicke, Belastung). Jede Karte bietet einen
- * direkten Sprung ins Modell („Im Modell prüfen ›“).
- */
-export const QUIZ_CARDS = [
-  {
-    statement: 'Das Herz besteht aus einer einzigen Pumpe mit einem großen Hohlraum.',
-    correct: false,
-    explanation: 'Das Herz ist eine Doppelpumpe mit vier Hohlräumen (zwei Vorhöfe, zwei Kammern). Die Herzscheidewand trennt die rechte Hälfte (sauerstoffarm) vollständig von der linken Hälfte (sauerstoffreich).',
-    checkLabel: 'Im Schnittpräparat prüfen: Herzscheidewand ›',
+    station: 'anatomie',
+    fact: 'Das Herz ist eine Doppelpumpe mit vier Räumen.',
+    explanation: 'Zwei Vorhöfe und zwei Kammern. Die Herzscheidewand trennt die rechte Hälfte (sauerstoffarmes Blut) vollständig von der linken Hälfte (sauerstoffreiches Blut).',
+    showLabel: 'Herzscheidewand zeigen',
     action: { station: 'anatomie', structureId: 'herzscheidewand' },
   },
   {
-    statement: 'Die Herzklappen öffnen und schließen sich selbstständig durch eigene Muskeln.',
-    correct: false,
-    explanation: 'Herzklappen besitzen keine Muskeln, die sie auf- oder zuklappen. Sie wirken wie passive Einwegventile und werden allein durch den Blutdruckunterschied zwischen Vorhof, Kammer und Schlagader bewegt.',
-    checkLabel: 'Im Herzschlag-Modell in Zeitlupe prüfen ›',
-    action: { station: 'herzschlag', phaseIndex: 1 },
-  },
-  {
-    statement: 'Arterien enthalten grundsätzlich sauerstoffreiches Blut.',
-    correct: false,
-    explanation: 'Ob ein Gefäß Arterie oder Vene heißt, hängt nur von der Fließrichtung ab: Arterien führen vom Herzen weg, Venen zum Herzen hin. Die Lungenarterien führen deshalb sauerstoffarmes Blut zur Lunge, die Lungenvenen sauerstoffreiches Blut zum Herzen.',
-    checkLabel: 'Im Kreislauf prüfen: Lungenarterien ›',
-    action: { station: 'kreislauf', circulationStationId: 'lungenarterien' },
-  },
-  {
-    statement: 'Sauerstoffarmes Blut ist in Wirklichkeit blau.',
-    correct: false,
-    explanation: 'Menschliches Blut ist immer rot – wegen des roten Blutfarbstoffs Hämoglobin. Sauerstoffreiches Blut ist hellrot, sauerstoffarmes Blut dunkelrot. Blau wird in Schulbüchern und Modellen nur als übersichtliche Merkfarbe genutzt.',
-    checkLabel: 'Im Kreislauf auf realistische Rottöne umschalten ›',
-    action: { station: 'kreislauf', colorMode: 'natural' },
-  },
-  {
-    statement: 'Lungen- und Körperkreislauf arbeiten unabhängig voneinander.',
-    correct: false,
-    explanation: 'Beide Kreisläufe sind hintereinandergeschaltet und bilden zusammen eine geschlossene Acht. Jedes rote Blutkörperchen durchläuft nach dem Körperkreislauf erst die rechte Herzhälfte und den Lungenkreislauf, bevor die linke Herzhälfte es wieder in den Körper pumpt.',
-    checkLabel: 'Ein Blutkörperchen auf der ganzen Acht verfolgen ›',
-    action: { station: 'kreislauf', filter: 'all', play: true },
-  },
-  {
-    statement: 'Die linke Herzkammer hat eine deutlich dickere Muskelwand als die rechte.',
-    correct: true,
-    explanation: 'Die rechte Kammer pumpt Blut nur in die direkt benachbarte Lunge. Die linke Kammer muss dagegen genug Druck aufbauen, um das Blut bis in den Kopf, die Arme und die Füße zu pumpen.',
-    checkLabel: 'Wanddicken am Schnittpräparat vergleichen ›',
+    station: 'anatomie',
+    fact: 'Die linke Kammer hat die dickere Muskelwand.',
+    explanation: 'Die rechte Kammer pumpt das Blut nur in die nahe Lunge. Die linke Kammer muss genug Druck aufbauen, um es bis in Kopf, Arme und Füße zu pumpen.',
+    showLabel: 'Herzmuskulatur zeigen',
     action: { station: 'anatomie', structureId: 'herzmuskulatur' },
   },
   {
-    statement: 'Bei körperlicher Bewegung schlägt das Herz schneller, damit mehr Sauerstoff zu den Muskeln gelangt.',
-    correct: true,
-    explanation: 'Arbeitende Muskelzellen brauchen mehr Sauerstoff. Durch eine höhere Herzfrequenz und kräftigeres Pumpen fließt deutlich mehr Blut pro Minute zwischen Lunge und Muskulatur.',
-    checkLabel: 'Im Belastungsmodell „Dauerlauf“ einstellen ›',
+    station: 'herzschlag',
+    fact: 'Herzklappen haben keine eigenen Muskeln.',
+    explanation: 'Sie wirken wie Einwegventile und werden allein durch den Druckunterschied zwischen Vorhof, Kammer und Schlagader bewegt.',
+    showLabel: 'Klappen in Zeitlupe zeigen',
+    action: { station: 'herzschlag', phaseIndex: 1 },
+  },
+  {
+    station: 'kreislauf',
+    fact: 'Arterie oder Vene – das entscheidet die Fließrichtung, nicht der Sauerstoff.',
+    explanation: 'Arterien führen vom Herzen weg, Venen zum Herzen hin. Die Lungenarterien führen deshalb sauerstoffarmes Blut zur Lunge, die Lungenvenen sauerstoffreiches Blut zum Herzen.',
+    showLabel: 'Lungenarterien zeigen',
+    action: { station: 'kreislauf', circulationStationId: 'lungenarterien' },
+  },
+  {
+    station: 'kreislauf',
+    fact: 'Blut ist immer rot.',
+    explanation: 'Der Blutfarbstoff Hämoglobin färbt es rot: sauerstoffreich hellrot, sauerstoffarm dunkelrot. Blau ist nur eine Merkfarbe in Büchern und Modellen.',
+    showLabel: 'Echte Rottöne zeigen',
+    action: { station: 'kreislauf', colorMode: 'natural' },
+  },
+  {
+    station: 'kreislauf',
+    fact: 'Lungen- und Körperkreislauf bilden zusammen eine geschlossene Acht.',
+    explanation: 'Vom Körper kehrt das Blut immer zuerst in die rechte Herzhälfte zurück, die es zur Lunge pumpt. Erst danach pumpt die linke Herzhälfte es wieder in den Körper.',
+    showLabel: 'Blutkörperchen auf der Acht zeigen',
+    action: { station: 'kreislauf', filter: 'all', play: true },
+  },
+  {
+    station: 'belastung',
+    fact: 'Bei Bewegung schlägt das Herz schneller – die Blutmenge bleibt gleich.',
+    explanation: 'Arbeitende Muskeln brauchen mehr Sauerstoff. Weil das Herz häufiger und kräftiger schlägt, kreist dasselbe Blut schneller zwischen Lunge und Muskeln. Jeder einzelne Herzschlag wird dabei kürzer, vor allem die Füllungszeit.',
+    showLabel: 'Dauerlauf zeigen',
     action: { station: 'belastung', activityLevel: 0.67 },
   },
 ];
