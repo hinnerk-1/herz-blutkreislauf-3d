@@ -164,3 +164,29 @@ test('Didaktische Inhalte: Alle 12 Herzstrukturen, 4 Stationen, Übungen und 7 S
   assert.ok(combined.includes('herzklappen') && combined.includes('muskeln'));
   assert.ok(combined.includes('lungen- und körperkreislauf'));
 });
+
+test('Alle vier Blutwege schließen lückenlos und folgen den elf Zeitabschnitten', async () => {
+  const { BODY_ROUTES } = await import('../src/circulation-view.js');
+  assert.equal(Object.keys(BODY_ROUTES).length, 4);
+  for (const path of Object.values(BODY_ROUTES)) {
+    assert.equal(path.length, CIRCULATION_STATIONS.length);
+    path.forEach(({ pts, tStart, tEnd }, i) => {
+      assert.deepEqual(pts.at(-1), path[(i + 1) % path.length].pts[0]);
+      assert.equal(tStart, CIRCULATION_STATIONS[i].tStart);
+      assert.equal(tEnd, CIRCULATION_STATIONS[i].tEnd);
+    });
+  }
+});
+
+test('Die dargestellte Systolendauer entspricht der Belastungsanzeige', async () => {
+  const { activityBeatPhase } = await import('../src/physiology.mjs');
+  for (const level of [0, 0.33, 0.67, 1]) {
+    const activity = evaluateActivity(level);
+    let pumping = 0;
+    for (let i = 0; i < 1000; i++) {
+      const t = activityBeatPhase((i + 0.5) / 1000, activity);
+      if (t >= 0.48 && t < 0.86) pumping++;
+    }
+    assert.equal(pumping, activity.systoleShare * 10);
+  }
+});

@@ -51,13 +51,13 @@ function samplePolyline(segments, rawT) {
 }
 
 /**
- * Erzeugt die lokal verformbare Herzzyklus-Bühne im übergebenen SVG (viewBox 0 0 640 530).
+ * Erzeugt die lokal verformbare Herzzyklus-Bühne im übergebenen SVG.
  * Anatomische Perspektive: rechte Herzhälfte im Bild links, linke Herzhälfte im Bild rechts.
  */
 export function createHeartbeatView(svgRoot, options = {}) {
   const compact = Boolean(options.compact);
   const idPrefix = options.idPrefix || 'hb';
-  svgRoot.setAttribute('viewBox', '0 0 640 530');
+  svgRoot.setAttribute('viewBox', compact ? '75 5 475 510' : '-29 0 704 525');
   svgRoot.replaceChildren();
 
   const defs = el('defs', {}, svgRoot);
@@ -126,19 +126,19 @@ export function createHeartbeatView(svgRoot, options = {}) {
     id: `${idPrefix}-arr-poor`, viewBox: '0 0 10 10', refX: '7', refY: '5',
     markerWidth: '5.5', markerHeight: '5.5', orient: 'auto',
   }, defs);
-  const markerPoorPath = el('path', { d: 'M1 1.5 L9 5 L1 8.5 Z', fill: '#2f5f87' }, markerPoor);
+  const markerPoorPath = el('path', { d: 'M1 1.5 L9 5 L1 8.5 Z', stroke: '#fffaf4', 'stroke-width': 0.5, fill: '#2f5f87' }, markerPoor);
 
   const markerRich = el('marker', {
     id: `${idPrefix}-arr-rich`, viewBox: '0 0 10 10', refX: '7', refY: '5',
     markerWidth: '5.5', markerHeight: '5.5', orient: 'auto',
   }, defs);
-  el('path', { d: 'M1 1.5 L9 5 L1 8.5 Z', fill: '#c2362b' }, markerRich);
+  el('path', { d: 'M1 1.5 L9 5 L1 8.5 Z', stroke: '#fffaf4', 'stroke-width': 0.5, fill: '#c2362b' }, markerRich);
 
   const markerFault = el('marker', {
     id: `${idPrefix}-arr-fault`, viewBox: '0 0 10 10', refX: '7', refY: '5',
     markerWidth: '6', markerHeight: '6', orient: 'auto',
   }, defs);
-  el('path', { d: 'M1 1.5 L9 5 L1 8.5 Z', fill: '#b85a12' }, markerFault);
+  el('path', { d: 'M1 1.5 L9 5 L1 8.5 Z', stroke: '#fffaf4', 'stroke-width': 0.5, fill: '#b85a12' }, markerFault);
 
   // --- EBENE 0: Kontaktschatten ---
   el('ellipse', { cx: '330', cy: '488', rx: '165', ry: '22', fill: `url(#${idPrefix}-shadow)` }, svgRoot);
@@ -192,7 +192,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
   // Aortenbogen + 3 obere Abgänge (Kopf-/Armarterien)
   // Absteigende Aorta leicht hinter dem Bogen
   el('path', {
-    d: 'M366 105 C404 120 408 175 404 226 L360 226 L360 120 Z',
+    d: 'M254 155 L292 155 L292 244 L255 244 Z',
     fill: '#9e4738', stroke: '#733025', 'stroke-width': '1.4',
   }, vesselsBack);
 
@@ -239,6 +239,9 @@ export function createHeartbeatView(svgRoot, options = {}) {
     fill: `url(#${idPrefix}-cut)`, stroke: '#7e362a', 'stroke-width': '1.5',
   }, heartBody);
 
+  // Fortsetzung des Aortenkanals bis zur Klappe vor der Schnittfläche.
+  el('path', { d: 'M335 244 L363 244 L364 276 L332 276 Z', fill: '#8b372c' }, heartBody);
+
   // Vier Hohlräume (lokal verformbar!)
   const rightAtriumCav = el('path', { fill: `url(#${idPrefix}-cav-poor)`, stroke: '#5e3137', 'stroke-width': '1.4' }, heartBody);
   const rightVentricleCav = el('path', { fill: `url(#${idPrefix}-cav-poor)`, stroke: '#5e3137', 'stroke-width': '1.5' }, heartBody);
@@ -269,6 +272,8 @@ export function createHeartbeatView(svgRoot, options = {}) {
   // --- EBENE 3: Gerichtete Blutströme (Strömungspfeile + Partikel) ---
   const flowLayer = el('g', { id: `${idPrefix}-flow` }, svgRoot);
   const streamPathsGroup = el('g', {}, flowLayer);
+  const flowOutline = el('g', { fill: 'none', stroke: '#fffaf4', opacity: 0.74, 'stroke-linecap': 'round' }, flowLayer);
+  flowLayer.insertBefore(flowOutline, streamPathsGroup);
   const particlesGroup = el('g', {}, flowLayer);
   const faultJetGroup = el('g', {}, flowLayer);
 
@@ -320,7 +325,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
     const g = el('g', {}, labelsLayer);
     const t = el('text', {
       x, y, 'text-anchor': anchor, fill: '#282725',
-      'font-family': 'Georgia, serif', 'font-size': '13.5', 'font-weight': '700',
+      'font-family': 'Georgia, serif', 'font-size': '16', 'font-weight': '700',
     }, g);
     t.textContent = text;
     if (sub) {
@@ -354,13 +359,13 @@ export function createHeartbeatView(svgRoot, options = {}) {
     // Gefäß- und Kammer-Labels mit feinen Zeigelinien
     const callouts = [
       { lx: 116, ly: 76, tx: 176, ty: 102, label: 'Hohlvene', anchor: 'end' },
-      { lx: 106, ly: 288, tx: 164, ty: 274, label: 'Rechter Vorhof', anchor: 'end' },
-      { lx: 118, ly: 416, tx: 222, ty: 382, label: 'Rechte Kammer', anchor: 'end' },
+      { lx: 122, ly: 288, tx: 164, ty: 274, label: 'Rechter Vorhof', anchor: 'end' },
+      { lx: 122, ly: 416, tx: 222, ty: 382, label: 'Rechte Kammer', anchor: 'end' },
       { lx: 472, ly: 116, tx: 444, ty: 128, label: 'Lungenarterie', anchor: 'start' },
       { lx: 526, ly: 204, tx: 498, ty: 206, label: 'Lungenvenen', anchor: 'start' },
       { lx: 524, ly: 268, tx: 442, ty: 268, label: 'Linker Vorhof', anchor: 'start' },
-      { lx: 522, ly: 392, tx: 432, ty: 374, label: 'Linke Kammer', anchor: 'start' },
-      { lx: 394, ly: 52, tx: 365, ty: 68, label: 'Aorta', anchor: 'start' },
+      { lx: 522, ly: 392, tx: 400, ty: 374, label: 'Linke Kammer', anchor: 'start' },
+      { lx: 421, ly: 67, tx: 373, ty: 96, label: 'Aorta', anchor: 'start' },
     ];
     for (const c of callouts) {
       el('path', {
@@ -371,15 +376,15 @@ export function createHeartbeatView(svgRoot, options = {}) {
     }
 
     // Lebendige Klappen-Status-Schilder klar außerhalb der Gefäße
-    slBadge = el('g', { transform: 'translate(8, 128)' }, labelsLayer);
+    slBadge = el('g', { transform: 'translate(-20, 128)' }, labelsLayer);
     slBadgeRect = el('rect', { x: '0', y: '0', width: '150', height: '42', rx: '6', fill: '#fffaf4', stroke: '#c5b7a5', 'stroke-width': '1.3' }, slBadge);
-    el('text', { x: '10', y: '16', fill: '#6d625a', 'font-family': 'system-ui, sans-serif', 'font-size': '10.5', 'font-weight': '700' }, slBadge).textContent = 'Taschenklappen';
-    slBadgeText = el('text', { x: '10', y: '33', fill: '#07534f', 'font-family': 'system-ui, sans-serif', 'font-size': '11.5', 'font-weight': '750' }, slBadge);
+    el('text', { x: '10', y: '16', fill: '#6d625a', 'font-family': 'system-ui, sans-serif', 'font-size': '13', 'font-weight': '700' }, slBadge).textContent = 'Taschenklappen';
+    slBadgeText = el('text', { x: '10', y: '33', fill: '#07534f', 'font-family': 'system-ui, sans-serif', 'font-size': '13', 'font-weight': '750' }, slBadge);
 
-    avBadge = el('g', { transform: 'translate(480, 448)' }, labelsLayer);
+    avBadge = el('g', { transform: 'translate(510, 448)' }, labelsLayer);
     avBadgeRect = el('rect', { x: '0', y: '0', width: '152', height: '42', rx: '6', fill: '#fffaf4', stroke: '#c5b7a5', 'stroke-width': '1.3' }, avBadge);
-    el('text', { x: '10', y: '16', fill: '#6d625a', 'font-family': 'system-ui, sans-serif', 'font-size': '10.5', 'font-weight': '700' }, avBadge).textContent = 'Segelklappen';
-    avBadgeText = el('text', { x: '10', y: '33', fill: '#07534f', 'font-family': 'system-ui, sans-serif', 'font-size': '11.5', 'font-weight': '750' }, avBadge);
+    el('text', { x: '10', y: '16', fill: '#6d625a', 'font-family': 'system-ui, sans-serif', 'font-size': '13', 'font-weight': '700' }, avBadge).textContent = 'Segelklappen';
+    avBadgeText = el('text', { x: '10', y: '33', fill: '#07534f', 'font-family': 'system-ui, sans-serif', 'font-size': '13', 'font-weight': '750' }, avBadge);
   }
 
   // Kontinuierlicher Strömungs-Fortschritt (trennt sich von statischer Zyklus-Phase, damit Partikel flüssig gleiten)
@@ -447,10 +452,10 @@ export function createHeartbeatView(svgRoot, options = {}) {
     // Aorta-Bogen & Kanal
     const aW = vesselExpand;
     aortaArch.setAttribute('d',
-      `M${256 - aW} 214 C${234 - aW} 130, 266 ${70 - aW}, 324 ${70 - aW} C384 ${70 - aW}, ${408 + aW} 118, ${406 + aW} 180 L368 184 C368 134, 354 108, 324 108 C296 108, 286 144, 294 214 Z`
+      `M330 276 C330 212, 368 108, 320 108 C298 108, 290 130, 292 178 L254 178 C248 108, 272 ${70 - aW}, 320 ${70 - aW} C${432 + aW} 70, 366 211, 366 276 Z`
     );
     aortaChannel.setAttribute('d',
-      `M330 278 C328 242, 332 206, 342 182 L374 188 C366 212, 364 246, 366 278 Z`
+      'M332 276 C333 242, 337 212, 344 183 L374 186 C369 215, 364 246, 364 276 Z'
     );
 
     // Lungenarterie (Truncus pulmonalis) – entspringt vorn-mittig aus der rechten Kammer
@@ -499,7 +504,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
 
     // 2. Rechte Herzkammer (unten links-mitte, führt nach oben zur Pulmonalklappe)
     const rvInL = rvOuterX + rvWallThick + squeeze * 12;
-    const rvInBot = apexY - 26 - squeeze * 14;
+    const rvInBot = apexY - 42 - squeeze * 20;
     const septL = 312 + septShift - septThick * 0.5;
     const rvOutTopL = 278;
     const rvOutTopR = 308;
@@ -510,7 +515,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
       `L${rvOutTopR} 252`,
       `C308 292, ${septL} 336, ${septL + 22} ${rvInBot - 16}`,
       `C${septL + 24} ${rvInBot + 4}, 288 ${rvInBot + 4}, 244 ${rvInBot - 18}`,
-      `C${rvInL + 4} ${rvInBot - 38}, ${rvInL - 4} 364, 188 ${raBotY + 12} Z`,
+      `C${rvInL + 40} ${rvInBot - 38}, ${rvInL + 12} 364, 188 ${raBotY + 12} Z`,
     ].join(' ');
     rightVentricleCav.setAttribute('d', rvPath);
     rightBloodTint.setAttribute('d', `${raPath} ${rvPath}`);
@@ -602,7 +607,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
     );
 
     // Papillarmuskel & Sehnenfäden rechts
-    const rvPapBase = [rvInL + 36, rvInBot - 22];
+    const rvPapBase = [rvInL + 60, rvInBot - 32];
     rvPapillary.setAttribute('d', `M${rvPapBase[0] - 10} ${rvPapBase[1] + 18} Q${rvPapBase[0]} ${rvPapBase[1] - 14} ${rvPapBase[0] + 11} ${rvPapBase[1] + 18} Z`);
     const sagR = (1 - state.chordaeTension) * 6;
     const rvAnchors = [
@@ -639,7 +644,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
     );
 
     // Papillarmuskel & Sehnenfäden links
-    const lvPapBase = [lvInR - 26, lvInBot - 26];
+    const lvPapBase = [lvInR - 31, lvInBot - 31];
     lvPapillary.setAttribute('d', `M${lvPapBase[0] - 10} ${lvPapBase[1] + 18} Q${lvPapBase[0]} ${lvPapBase[1] - 14} ${lvPapBase[0] + 10} ${lvPapBase[1] + 18} Z`);
     const sagL = (1 - state.chordaeTension) * 6;
     const lvAnchors = [
@@ -724,7 +729,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
       }, streamPathsGroup);
       // Links (Linke Kammer -> Aortenklappe -> Aorta)
       el('path', {
-        d: `M388 386 C362 344, 348 302, 348 258 C348 208, 356 154, 348 110 C340 84, 304 82, 282 114`,
+        d: `M388 386 C362 344, 348 302, 348 258 C350 198, 396 89, 320 89 C290 89, 273 110, 273 148`,
         fill: 'none', stroke: richColor, 'stroke-width': sw, opacity: op,
         'stroke-linecap': 'round', 'marker-end': `url(#${idPrefix}-arr-rich)`,
       }, streamPathsGroup);
@@ -745,6 +750,16 @@ export function createHeartbeatView(svgRoot, options = {}) {
       }, streamPathsGroup);
     }
 
+    // Heller Rand hält die Pfeile auch auf dunklem Kammerblut erkennbar.
+    flowOutline.replaceChildren();
+    for (const stream of streamPathsGroup.children) {
+      el('path', {
+        d: stream.getAttribute('d'),
+        'stroke-width': Number(stream.getAttribute('stroke-width')) + 3,
+        opacity: stream.getAttribute('opacity'),
+      }, flowOutline);
+    }
+
     // Partikelpositionen entlang der anatomischen Strombahnen
     const rightInSegs = [
       [[198, 120], [198, 210], [216, 286]],
@@ -752,7 +767,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
     ];
     const rightOutSegs = [
       [[264, 392], [288, 326], [292, 240]],
-      [[292, 240], [302, 168], [422, 132]],
+      [[292, 240], [298, 182], [336, 142], [418, 132]],
     ];
     const leftInSegs = [
       [[468, 194], [422, 224], [406, 284]],
@@ -760,32 +775,33 @@ export function createHeartbeatView(svgRoot, options = {}) {
     ];
     const leftOutSegs = [
       [[388, 392], [354, 330], [348, 258]],
-      [[348, 258], [356, 152], [326, 88], [276, 136]],
+      [[348, 258], [350, 198], [396, 89], [320, 89]],
+      [[320, 89], [290, 89], [273, 110], [273, 148]],
     ];
 
     rightInParticles.forEach((p, i) => {
       const pos = samplePolyline(rightInSegs, flowClock + i / rightInParticles.length);
       p.setAttribute('cx', pos[0].toFixed(1));
       p.setAttribute('cy', pos[1].toFixed(1));
-      p.setAttribute('opacity', (inflowAlpha > 0.05 ? 0.35 + inflowAlpha * 0.65 : 0.14).toFixed(2));
+      p.setAttribute('opacity', (inflowAlpha > 0.05 ? 0.35 + inflowAlpha * 0.65 : 0).toFixed(2));
     });
     rightOutParticles.forEach((p, i) => {
       const pos = samplePolyline(rightOutSegs, flowClock + i / rightOutParticles.length);
       p.setAttribute('cx', pos[0].toFixed(1));
       p.setAttribute('cy', pos[1].toFixed(1));
-      p.setAttribute('opacity', (outflowAlpha > 0.05 ? 0.35 + outflowAlpha * 0.65 : 0.12).toFixed(2));
+      p.setAttribute('opacity', (outflowAlpha > 0.05 ? 0.35 + outflowAlpha * 0.65 : 0).toFixed(2));
     });
     leftInParticles.forEach((p, i) => {
       const pos = samplePolyline(leftInSegs, flowClock + i / leftInParticles.length);
       p.setAttribute('cx', pos[0].toFixed(1));
       p.setAttribute('cy', pos[1].toFixed(1));
-      p.setAttribute('opacity', (inflowAlpha > 0.05 ? 0.35 + inflowAlpha * 0.65 : 0.14).toFixed(2));
+      p.setAttribute('opacity', (inflowAlpha > 0.05 ? 0.35 + inflowAlpha * 0.65 : 0).toFixed(2));
     });
     leftOutParticles.forEach((p, i) => {
       const pos = samplePolyline(leftOutSegs, flowClock + i / leftOutParticles.length);
       p.setAttribute('cx', pos[0].toFixed(1));
       p.setAttribute('cy', pos[1].toFixed(1));
-      p.setAttribute('opacity', (outflowAlpha > 0.05 ? 0.35 + outflowAlpha * 0.65 : 0.12).toFixed(2));
+      p.setAttribute('opacity', (outflowAlpha > 0.05 ? 0.35 + outflowAlpha * 0.65 : 0).toFixed(2));
     });
 
     // Rückfluss-Partikel bei undichter Segelklappe
@@ -804,16 +820,16 @@ export function createHeartbeatView(svgRoot, options = {}) {
       const avOpen = state.avValveOpen > 0.2;
       const slOpen = state.slValveOpen > 0.2;
 
-      slBadgeText.textContent = slOpen ? '● Geöffnet (Auswurf)' : '○ Geschlossen';
+      slBadgeText.textContent = slOpen ? '● Offen · Auswurf' : '○ Geschlossen';
       slBadgeText.setAttribute('fill', slOpen ? '#086c68' : '#6d625a');
       slBadgeRect.setAttribute('stroke', slOpen ? '#086c68' : '#c5b7a5');
 
       if (state.backflowRate > 0.08) {
-        avBadgeText.textContent = '! Undicht (Rückfluss)';
+        avBadgeText.textContent = '! Rückfluss';
         avBadgeText.setAttribute('fill', '#b85a12');
         avBadgeRect.setAttribute('stroke', '#b85a12');
       } else {
-        avBadgeText.textContent = avOpen ? '● Geöffnet (Füllung)' : '○ Geschlossen';
+        avBadgeText.textContent = avOpen ? '● Offen · Füllung' : '○ Geschlossen';
         avBadgeText.setAttribute('fill', avOpen ? '#086c68' : '#6d625a');
         avBadgeRect.setAttribute('stroke', avOpen ? '#086c68' : '#c5b7a5');
       }

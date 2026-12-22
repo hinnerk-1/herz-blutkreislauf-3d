@@ -109,7 +109,7 @@ export function createLoadView(heartSvg, muscleSvg) {
     x: '210', y: '316', 'text-anchor': 'middle', fill: '#6d625a',
     'font-family': 'system-ui, sans-serif', 'font-size': '11.5',
   }, muscleSvg);
-  loopNote.textContent = 'Schnellerer Herzschlag → mehr Blutdurchgänge pro Minute → mehr O₂ im Muskel';
+  loopNote.textContent = 'Mehr Blut pro Minute bringt mehr O₂ zum Muskel.';
 
   let flowPhase = 0;
   let musclePulse = 0;
@@ -129,9 +129,6 @@ export function createLoadView(heartSvg, muscleSvg) {
     if (!reducedMotion) {
       flowPhase = (flowPhase + dt * 0.22 * activity.transportFactor) % 1;
       musclePulse = (musclePulse + dt * (0.6 + activity.level * 2.4)) % 1;
-    } else {
-      flowPhase = 0.25;
-      musclePulse = 0;
     }
 
     // Blutkörperchen im Gefäß positionieren und beim Passieren der Kapillare umfärben
@@ -140,7 +137,7 @@ export function createLoadView(heartSvg, muscleSvg) {
       const x = lerp(20, 400, p);
       node.setAttribute('cx', x.toFixed(1));
       node.setAttribute('cy', (94 + Math.sin(p * Math.PI * 4) * 1.4).toFixed(1));
-      node.setAttribute('fill', p < 0.48 ? '#c8372d' : p < 0.65 ? '#944a53' : poorColor);
+      node.setAttribute('fill', p < 0.48 ? '#c8372d' : p < 0.65 ? (colorMode === 'natural' ? '#922c2a' : '#944a53') : poorColor);
     });
 
     // Anzahl & Intensität der O2-Übergangspfeile skaliert sichtbar mit dem Sauerstoffbedarf!
@@ -169,7 +166,7 @@ export function createLoadView(heartSvg, muscleSvg) {
           ? 'Leichte Muskelarbeit · mehr O₂ benötigt'
           : activity.level < 0.85
             ? 'Kräftige Muskelarbeit · hoher O₂-Verbrauch'
-            : 'Sehr starke Muskelarbeit · maximaler O₂-Bedarf';
+            : 'Sehr starke Muskelarbeit · sehr hoher O₂-Bedarf';
   }
 
   return { update };

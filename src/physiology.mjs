@@ -204,7 +204,7 @@ export function evaluateHeartbeat(rawPhase, options = {}) {
     pressureCause = 'Druck im Vorhof ist höher als in der Kammer → Segelklappen werden passiv aufgedrückt; Taschenklappen bleiben zu.';
   } else if (slValveOpen > 0.2) {
     pressureCause = valveFault
-      ? 'Hoher Kammerdruck öffnet die Taschenklappen – aber durch die undichte Segelklappe strömt Blut zurück in den Vorhof!'
+      ? 'Hoher Kammerdruck öffnet die Taschenklappen – aber durch die undichten Segelklappen strömt Blut zurück in die Vorhöfe!'
       : 'Kammerdruck übersteigt den Gefäßdruck → Taschenklappen öffnen sich passiv; Segelklappen bleiben fest zugedrückt.';
   } else if (phase.id === 'anspannung') {
     pressureCause = 'Kammerdruck steigt über Vorhofdruck, liegt aber noch unter Gefäßdruck → alle vier Klappen sind kurz geschlossen.';
@@ -251,7 +251,7 @@ export const CIRCULATION_STATIONS = [
     oxygen: 'arm',
     vesselType: 'Vene (zum Herzen)',
     short: 'Sauerstoffarmes Blut fließt aus dem Körper zurück Richtung Herz.',
-    detail: 'Nach der Sauerstoffabgabe in den Zellen sammeln die Körpervenen das sauerstoffarme, dunkelrote Blut aus Kopf, Armen, Rumpf und Beinen.',
+    detail: 'Nach der Sauerstoffabgabe an die Zellen sammeln die Körpervenen das sauerstoffarme, dunkelrote Blut aus Kopf, Armen, Rumpf und Beinen.',
   },
   {
     id: 'hohlvenen',
@@ -273,8 +273,8 @@ export const CIRCULATION_STATIONS = [
     name: 'Rechter Vorhof',
     circuit: 'herz-rechts',
     oxygen: 'arm',
-    vesselType: 'Herzkammer (Eingang rechts)',
-    short: 'Empfangskammer für das sauerstoffarme Blut aus dem Körper.',
+    vesselType: 'Vorhof rechts',
+    short: 'Nimmt sauerstoffarmes Blut aus dem Körper auf.',
     detail: 'Der rechte Vorhof sammelt das Blut aus den Hohlvenen und leitet es durch die geöffnete rechte Segelklappe in die rechte Herzkammer weiter.',
   },
   {
@@ -287,7 +287,7 @@ export const CIRCULATION_STATIONS = [
     oxygen: 'arm',
     vesselType: 'Herzkammer (Pumpe rechts)',
     short: 'Pumpt das sauerstoffarme Blut durch die Taschenklappe Richtung Lunge.',
-    detail: 'Die rechte Herzkammer startet den Lungenkreislauf. Weil die Lunge direkt neben dem Herzen liegt, braucht sie eine dünnere Muskelwand als die linke Kammer.',
+    detail: 'Die rechte Herzkammer startet den Lungenkreislauf. Im Lungenkreislauf ist der Widerstand geringer als im Körperkreislauf. Die rechte Kammer braucht deshalb weniger Druck und hat eine dünnere Muskelwand als die linke.',
   },
   {
     id: 'lungenarterien',
@@ -333,7 +333,7 @@ export const CIRCULATION_STATIONS = [
     name: 'Linker Vorhof',
     circuit: 'herz-links',
     oxygen: 'reich',
-    vesselType: 'Herzkammer (Eingang links)',
+    vesselType: 'Vorhof links',
     short: 'Nimmt das sauerstoffreiche Blut aus dem Lungenkreislauf auf.',
     detail: 'Aus dem linken Vorhof gelangt das sauerstoffreiche Blut durch die geöffnete linke Segelklappe in die linke Herzkammer.',
   },
@@ -506,4 +506,19 @@ export function evaluateActivity(rawLevel) {
     demandLabel,
     description,
   };
+}
+
+// Die relative Dauer der beiden Abschnitte an das Belastungsmodell anpassen.
+// Die Druck- und Klappenkurven innerhalb jedes Abschnitts bleiben erhalten.
+export function activityBeatPhase(time, activity) {
+  const phase = wrapPhase(time);
+  const diastole = activity.diastoleShare / 100;
+  const start = HEART_PHASES[1].start;
+  const end = HEART_PHASES[3].start;
+  const filling = diastole * start / (start + 1 - end);
+  if (phase < filling) return phase * start / filling;
+  if (phase < filling + 1 - diastole) {
+    return start + (phase - filling) * (end - start) / (1 - diastole);
+  }
+  return 1 - (1 - phase) * (1 - end) / (diastole - filling);
 }
