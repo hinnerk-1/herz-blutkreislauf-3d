@@ -92,16 +92,31 @@ function route(vein, cava, lung, artery, capillaries) {
   return CIRCULATION_STATIONS.map(({ tStart, tEnd }, i) => ({ tStart, tEnd, pts: paths[i] }));
 }
 
+// Runde Richtungswechsel mit denselben Punkten für Gefäß und Blutkörperchen ab.
+function rounded(points) {
+  const result = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x,y] = points[i];
+    for (const neighbor of [points[i-1], points[i+1]]) {
+      result.push([lerp(x,neighbor[0],.22), lerp(y,neighbor[1],.22)]);
+    }
+  }
+  return [...result, points.at(-1)];
+}
+
+const legBranch = [1014,658];
+const armBranch = [1014,304];
+
 export const BODY_ROUTES = {
-  beine: route([[945,1130],[943,938],[945,748],[984,658]], [[984,658],...lower], lungRight,
-    [...descending,[1014,658],[929,748],[927,938],[929,1110]],
-    [[929,1110],[927,1130],[935,1144],[945,1140],[945,1130]]),
+  beine: route(rounded([[944,1130],[940,1040],[943,938],[940,845],[944,748],[984,658]]), [[984,658],...lower], lungRight,
+    [...descending,...rounded([legBranch,[928,748],[924,845],[927,938],[924,1040],[928,1114]])],
+    rounded([[928,1114],[924,1130],[930,1145],[942,1144],[944,1130]])),
   kopf: route([[986,146],[986,226],[982,318]], upper, lungLeft,
     [[1012,336],[1014,304],[1014,226],[1014,142]],
     [[1014,142],[1019,115],[1012,99],[1000,94],[986,99],[980,115],[986,146]]),
-  arme: route([[1219,714],[1170,584],[1148,462],[1140,362],[1108,326],[982,318]], upper, lungRight,
-    [[1012,336],[1014,304],[1106,304],[1156,352],[1164,458],[1186,580],[1233,706]],
-    [[1233,706],[1242,730],[1236,744],[1222,736],[1219,714]]),
+  arme: route(rounded([[1220,714],[1188,633],[1167,560],[1150,486],[1141,368],[1106,330],[982,318]]), upper, lungRight,
+    [[1012,336],...rounded([armBranch,[1114,307],[1158,352],[1166,482],[1183,556],[1204,629],[1235,708]])],
+    rounded([[1235,708],[1245,731],[1237,749],[1223,742],[1220,714]])),
   rumpf: route([[946,566],[984,562]], lower, lungLeft,
     [...descending,[1054,558]], [[1054,558],[1052,574],[1032,585],[1000,590],[968,584],[948,576],[946,566]]),
 };
@@ -163,7 +178,9 @@ export function createCirculationView(bodySvg, gasSvg) {
 
   function capillary(group, pts) {
     // Kleine Querverbindungen innerhalb der Kapillarschlinge.
-    const d = path(pts) + path([pts[1],pts.at(-2)]) + path([pts[0],pts.at(-1)]);
+    const branch = (a,b) => path([samplePoints(pts,a),samplePoints(pts,b)]);
+    const d = path(pts) + branch(.12,.88) + branch(.31,.69)
+      + path([samplePoints(pts,.18), samplePoints(pts,.51), samplePoints(pts,.81)]);
     capNetPaths.push(el('path', {
       d, fill: 'none', stroke: '#804c63', 'stroke-width': 3.6,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round',
@@ -187,14 +204,17 @@ export function createCirculationView(bodySvg, gasSvg) {
     const vein = segments[0].pts;
     const artery = segments[9].pts;
     const cap = segments[10].pts;
-    vessel(systemicGroup, vein, 'poor', 7, region === 'rumpf' ? null : 1);
-    vessel(systemicGroup, artery, 'rich', 7, region === 'rumpf' ? null : artery.length - 1);
+    const limb = region === 'arme' || region === 'beine';
+    const arrow = limb ? 3 : 1;
+    vessel(systemicGroup, vein, 'poor', 7, region === 'rumpf' ? null : arrow);
+    vessel(systemicGroup, artery, 'rich', 7, region === 'rumpf' ? null : artery.length - arrow);
     capillary(systemicGroup, cap);
-    if (region === 'arme' || region === 'beine') {
+    if (limb) {
       const arm = region === 'arme';
-      vessel(systemicGroup, [...mirror(vein.slice(0,-1)),vein.at(-1)], 'poor', 7, 1);
-      const other = [arm ? artery[1] : artery.at(-4), ...mirror(artery.slice(arm ? 2 : -3))];
-      vessel(systemicGroup, other, 'rich', 7, other.length - 1);
+      vessel(systemicGroup, [...mirror(vein.slice(0,-1)),vein.at(-1)], 'poor', 7, arrow);
+      const fork = arm ? armBranch : legBranch;
+      const other = [fork, ...mirror(artery.slice(artery.indexOf(fork) + 1))];
+      vessel(systemicGroup, other, 'rich', 7, other.length - arrow);
       capillary(systemicGroup, mirror(cap));
     }
   }
@@ -217,12 +237,12 @@ export function createCirculationView(bodySvg, gasSvg) {
     { x: 684, y: 424, tx: 976, ty: 396, text: 'Rechte Herzhälfte', sub: 'pumpt zur Lunge', anchor: 'end' },
     { x: 684, y: 572, tx: 940, ty: 572, text: 'Rumpf & Organe', sub: 'Körperkapillaren', anchor: 'end' },
     { x: 684, y: 928, tx: 927, ty: 938, text: 'Körperarterie', sub: 'vom Herzen weg', anchor: 'end' },
-    { x: 684, y: 1134, tx: 929, ty: 1134, text: 'Beinkapillaren', sub: 'O₂ an Muskeln', anchor: 'end' },
+    { x: 684, y: 1134, tx: 926, ty: 1134, text: 'Beinkapillaren', sub: 'O₂ an Muskeln', anchor: 'end' },
 
     { x: 1316, y: 266, tx: 1048, ty: 324, text: 'Aorta', sub: 'Hauptschlagader', anchor: 'start' },
     { x: 1316, y: 374, tx: 1094, ty: 380, text: 'Lungenkreislauf', sub: 'O₂-Aufnahme', anchor: 'start' },
     { x: 1316, y: 470, tx: 1036, ty: 414, text: 'Linke Herzhälfte', sub: 'pumpt in den Körper', anchor: 'start' },
-    { x: 1316, y: 730, tx: 1242, ty: 730, text: 'Armkapillaren', sub: 'O₂-Abgabe', anchor: 'start' },
+    { x: 1316, y: 730, tx: 1243, ty: 730, text: 'Armkapillaren', sub: 'O₂-Abgabe', anchor: 'start' },
   ];
 
   for (const lb of sideLabels) {
@@ -385,7 +405,9 @@ export function createCirculationView(bodySvg, gasSvg) {
       const dim =
         (filter === 'lunge' && cInfo.inBody) ||
         (filter === 'koerper' && cInfo.inLungs);
-      cell.node.setAttribute('opacity', dim ? '0.18' : '0.82');
+      const crowded = Math.hypot(cx - tx, cy - ty) < 38;
+      const inChest = cy > 304 && cy < 434 && Math.abs(cx - 1000) < 100;
+      cell.node.setAttribute('opacity', crowded ? '0' : dim ? '0.18' : inChest ? '0.38' : '0.82');
     }
 
     // Gasaustausch-Boxen mit der Position des verfolgten Blutkörperchens synchronisieren

@@ -306,6 +306,15 @@ export function createHeartbeatView(svgRoot, options = {}) {
   const rvPapillary = el('path', { fill: '#b86252', stroke: '#7a3428', 'stroke-width': '1.2' }, valvesLayer);
   const lvPapillary = el('path', { fill: '#b86252', stroke: '#7a3428', 'stroke-width': '1.2' }, valvesLayer);
 
+  // Die Basis folgt einem Punkt der Kammerkontur. Die Spitze ist zugleich
+  // der gemeinsame Ansatzpunkt der Sehnenfäden.
+  function papillary(node, x, y, tipX, tipY, slope) {
+    node.setAttribute('d', `M${x-13} ${y-13*slope}
+      C${x-6} ${y-12} ${tipX-8} ${tipY} ${tipX} ${tipY}
+      C${tipX+8} ${tipY} ${x+5} ${y-9} ${x+13} ${y+13*slope}`);
+    return [tipX, tipY];
+  }
+
   // Segelklappen (Trikuspidalklappe rechts im Herzen / links im Bild; Mitralklappe links im Herzen / rechts im Bild)
   const tricuspidLeft = el('path', { fill: `url(#${idPrefix}-valve)`, stroke: '#8c745b', 'stroke-width': '1.5', 'stroke-linejoin': 'round' }, valvesLayer);
   const tricuspidRight = el('path', { fill: `url(#${idPrefix}-valve)`, stroke: '#8c745b', 'stroke-width': '1.5', 'stroke-linejoin': 'round' }, valvesLayer);
@@ -607,8 +616,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
     );
 
     // Papillarmuskel & Sehnenfäden rechts
-    const rvPapBase = [rvInL + 60, rvInBot - 32];
-    rvPapillary.setAttribute('d', `M${rvPapBase[0] - 10} ${rvPapBase[1] + 18} Q${rvPapBase[0]} ${rvPapBase[1] - 14} ${rvPapBase[0] + 11} ${rvPapBase[1] + 18} Z`);
+    const rvPapTip = papillary(rvPapillary, 244, rvInBot - 18, 264, rvInBot - 50, 0.47);
     const sagR = (1 - state.chordaeTension) * 6;
     const rvAnchors = [
       [lerp(triHL[0], triTipL[0], 0.65), lerp(triHL[1], triTipL[1], 0.65)],
@@ -618,9 +626,9 @@ export function createHeartbeatView(svgRoot, options = {}) {
     ];
     rvChordae.forEach((c, idx) => {
       const a = rvAnchors[idx];
-      const mx = (a[0] + rvPapBase[0]) * 0.5 + (idx < 2 ? -sagR : sagR);
-      const my = (a[1] + rvPapBase[1]) * 0.5 + sagR * 0.5;
-      c.setAttribute('d', `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${rvPapBase[0].toFixed(1)} ${(rvPapBase[1] - 2).toFixed(1)}`);
+      const mx = (a[0] + rvPapTip[0]) * 0.5 + (idx < 2 ? -sagR : sagR);
+      const my = (a[1] + rvPapTip[1]) * 0.5 + sagR * 0.5;
+      c.setAttribute('d', `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${rvPapTip[0].toFixed(1)} ${rvPapTip[1].toFixed(1)}`);
       c.setAttribute('stroke-width', (1.4 + state.chordaeTension * 0.9).toFixed(1));
     });
 
@@ -644,8 +652,7 @@ export function createHeartbeatView(svgRoot, options = {}) {
     );
 
     // Papillarmuskel & Sehnenfäden links
-    const lvPapBase = [lvInR - 31, lvInBot - 31];
-    lvPapillary.setAttribute('d', `M${lvPapBase[0] - 10} ${lvPapBase[1] + 18} Q${lvPapBase[0]} ${lvPapBase[1] - 14} ${lvPapBase[0] + 10} ${lvPapBase[1] + 18} Z`);
+    const lvPapTip = papillary(lvPapillary, lvInR - 20, lvInBot, 410 - squeeze * 11, lvInBot - 42, -0.65);
     const sagL = (1 - state.chordaeTension) * 6;
     const lvAnchors = [
       [lerp(mitHL[0], mitTipL[0], 0.65), lerp(mitHL[1], mitTipL[1], 0.65)],
@@ -655,9 +662,9 @@ export function createHeartbeatView(svgRoot, options = {}) {
     ];
     lvChordae.forEach((c, idx) => {
       const a = lvAnchors[idx];
-      const mx = (a[0] + lvPapBase[0]) * 0.5 + (idx < 2 ? -sagL : sagL);
-      const my = (a[1] + lvPapBase[1]) * 0.5 + sagL * 0.5;
-      c.setAttribute('d', `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${lvPapBase[0].toFixed(1)} ${(lvPapBase[1] - 2).toFixed(1)}`);
+      const mx = (a[0] + lvPapTip[0]) * 0.5 + (idx < 2 ? -sagL : sagL);
+      const my = (a[1] + lvPapTip[1]) * 0.5 + sagL * 0.5;
+      c.setAttribute('d', `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${lvPapTip[0].toFixed(1)} ${lvPapTip[1].toFixed(1)}`);
       c.setAttribute('stroke-width', (1.4 + state.chordaeTension * 0.9).toFixed(1));
     });
 
