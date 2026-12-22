@@ -16,7 +16,7 @@ Interaktives naturwissenschaftliches Lernmodell zu **Herz und Blutkreislauf** f�
 4. **Aktiver Herzschlag (Station 2)**
    - Kontinuierliche, lokal verformbare Funktionsdarstellung im Stil des Schnittpräparats (keine pauschale Bildskalierung) plus Vergleichsansicht zum Originalpräparat.
    - Synchronisiert: Kammerfüllung, Muskelkontraktion und -verdickung, Kammergröße, passives Öffnen und Schließen der Segel- und Taschenklappen direkt aus berechneten Druckunterschieden, gerichteten Blutfluss und Muskelentspannung.
-   - Abspielen, Anhalten, Verlangsamen (`0,25×`, `0,5×`, `1×`), stufenloser Zyklusregler, 4 Phasen einzeln anwählbar, Reihenfolge-Übung sowie Didaktik-Vergleich „Undichte Segelklappe“.
+   - Abspielen, Anhalten, Verlangsamen (`0,25×`, `0,5×`, `1×`), stufenloser Zyklusregler, 4 Phasen einzeln anwählbar sowie Vergleich „Undichte Segelklappe“.
 5. **Lungen- und Körperkreislauf (Station 3)**
    - Ganzkörperillustration mit kurzer Hose als Hintergrund + animiertes, vereinfachtes Gefäßsystem mit Verzweigungen in Kopf, beide Arme, Rumpf/Organe und beide Beine.
    - Verfolgen eines einzelnen roten Blutkörperchens über den vollständigen Weg (`Körpervenen → Hohlvenen → rechter Vorhof → rechte Kammer → Lungenarterien → Lungenkapillaren → Lungenvenen → linker Vorhof → linke Kammer → Aorta → Körperkapillaren`).
