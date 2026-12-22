@@ -93,15 +93,15 @@ function route(vein, cava, lung, artery, capillaries) {
 }
 
 export const BODY_ROUTES = {
-  beine: route([[938,1130],[944,938],[954,748],[984,658]], [[984,658],...lower], lungRight,
-    [...descending,[1014,658],[926,748],[918,938],[916,1110]],
-    [[916,1110],[912,1130],[920,1144],[936,1140],[938,1130]]),
+  beine: route([[945,1130],[943,938],[945,748],[984,658]], [[984,658],...lower], lungRight,
+    [...descending,[1014,658],[929,748],[927,938],[929,1110]],
+    [[929,1110],[927,1130],[935,1144],[945,1140],[945,1130]]),
   kopf: route([[986,146],[986,226],[982,318]], upper, lungLeft,
     [[1012,336],[1014,304],[1014,226],[1014,142]],
     [[1014,142],[1019,115],[1012,99],[1000,94],[986,99],[980,115],[986,146]]),
-  arme: route([[1210,714],[1172,584],[1144,462],[1126,352],[1108,326],[982,318]], upper, lungRight,
-    [[1012,336],[1014,304],[1106,304],[1146,338],[1164,456],[1196,580],[1232,706]],
-    [[1232,706],[1236,730],[1226,744],[1212,736],[1210,714]]),
+  arme: route([[1219,714],[1170,584],[1148,462],[1140,362],[1108,326],[982,318]], upper, lungRight,
+    [[1012,336],[1014,304],[1106,304],[1156,352],[1164,458],[1186,580],[1233,706]],
+    [[1233,706],[1242,730],[1236,744],[1222,736],[1219,714]]),
   rumpf: route([[946,566],[984,562]], lower, lungLeft,
     [...descending,[1054,558]], [[1054,558],[1052,574],[1032,585],[1000,590],[968,584],[948,576],[946,566]]),
 };
@@ -216,13 +216,13 @@ export function createCirculationView(bodySvg, gasSvg) {
     { x: 684, y: 316, tx: 908, ty: 368, text: 'Lungenkapillaren', sub: 'O₂-Aufnahme', anchor: 'end' },
     { x: 684, y: 424, tx: 976, ty: 396, text: 'Rechte Herzhälfte', sub: 'pumpt zur Lunge', anchor: 'end' },
     { x: 684, y: 572, tx: 940, ty: 572, text: 'Rumpf & Organe', sub: 'Körperkapillaren', anchor: 'end' },
-    { x: 684, y: 928, tx: 918, ty: 938, text: 'Körperarterie', sub: 'vom Herzen weg', anchor: 'end' },
-    { x: 684, y: 1134, tx: 914, ty: 1134, text: 'Beinkapillaren', sub: 'O₂ an Muskeln', anchor: 'end' },
+    { x: 684, y: 928, tx: 927, ty: 938, text: 'Körperarterie', sub: 'vom Herzen weg', anchor: 'end' },
+    { x: 684, y: 1134, tx: 929, ty: 1134, text: 'Beinkapillaren', sub: 'O₂ an Muskeln', anchor: 'end' },
 
     { x: 1316, y: 266, tx: 1048, ty: 324, text: 'Aorta', sub: 'Hauptschlagader', anchor: 'start' },
     { x: 1316, y: 374, tx: 1094, ty: 380, text: 'Lungenkreislauf', sub: 'O₂-Aufnahme', anchor: 'start' },
     { x: 1316, y: 470, tx: 1036, ty: 414, text: 'Linke Herzhälfte', sub: 'pumpt in den Körper', anchor: 'start' },
-    { x: 1316, y: 730, tx: 1236, ty: 730, text: 'Armkapillaren', sub: 'O₂-Abgabe', anchor: 'start' },
+    { x: 1316, y: 730, tx: 1242, ty: 730, text: 'Armkapillaren', sub: 'O₂-Abgabe', anchor: 'start' },
   ];
 
   for (const lb of sideLabels) {

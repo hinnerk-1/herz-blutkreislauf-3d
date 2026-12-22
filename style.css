@@ -312,7 +312,7 @@ figcaption {
 .body-stage {
   width: min(100%, clamp(440px, calc(100vh - 220px), 790px));
   aspect-ratio: 1 / 1;
-
+  align-self: center;
   margin: 0 auto;
 }
 
@@ -320,7 +320,7 @@ figcaption {
   position: absolute;
   display: block;
   width: 156.25%;
-  height: 104.1406%;
+  height: auto;
   left: -28.125%;
   top: -2.3438%;
   max-width: none;
