@@ -5,7 +5,7 @@ Interaktives naturwissenschaftliches Lernmodell zu **Herz und Blutkreislauf** f�
 
 ## Umgesetzte Anforderungen
 1. **Gestalterische Grundlage & Eigenständiges Projekt**
-   - Seitenaufbau, Papierverlauf (`#fff8ed` → `#f6eee5` → `#ede0d0`), Typografie (System-Sans + Georgia Serif mit Petrolstrich), Navigation (`Modellgrenzen`, `Lernweg`, `Zurücksetzen`, `‹ Zurück`, `Weiter ›`), Abstandsraster (`4..48 px`), Touch-Ziele (`>= 44 px`) und sichtbarer Fokus (`3 px solid #ba6a13`, `3 px` Abstand) strikt nach `DESIGN.md`.
+   - Seitenaufbau, Papierverlauf (`#fff8ed` → `#f6eee5` → `#ede0d0`), Typografie (System-Sans + Georgia Serif mit Petrolstrich), Navigation (`Modellgrenzen`, `Lernweg · Schritt/Gesamtzahl`, `‹ Zurück`, `Weiter ›`), Abstandsraster (`4..48 px`), Touch-Ziele (`>= 44 px`) und sichtbarer Fokus (`3 px solid #ba6a13`, `3 px` Abstand) strikt nach `DESIGN.md`.
    - Eigenständiges Projekt unter `/Users/hinnerk/Projekte/herz-blutkreislauf-3d` (entspricht dem lokalen Projekte-Stamm auf diesem Mac) sowie GitHub-Repository `hinnerk-1/herz-blutkreislauf-3d`.
 2. **Original-Bildmaterial**
    - `assets/herz-schnitt.jpg` (Herz I – anatomisches Schnittpräparat)

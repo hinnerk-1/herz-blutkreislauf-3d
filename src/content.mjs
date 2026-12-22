@@ -130,7 +130,7 @@ export const HEART_STRUCTURES = [
     anchor: [0.548, 0.715],
     text: 'Trennt die rechte und die linke Herzhälfte vollständig voneinander. So vermischen sich sauerstoffarmes und sauerstoffreiches Blut nicht.',
     deep: 'Septum cordis: Der untere Abschnitt ist kräftig muskulös (Septum interventriculare) und arbeitet bei der Kontraktion der Kammern aktiv mit.',
-    go: 'kreislauf',
+    go: 'herzschlag',
   },
   {
     id: 'herzmuskulatur',

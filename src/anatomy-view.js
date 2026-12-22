@@ -67,6 +67,18 @@ export function createAnatomyStage({
     buttons.set(item.id, btn);
   }
 
+  // Auf schmalen Bühnen passen zwei Beschriftungsspalten nicht neben das Herz.
+  const legend = document.createElement('div');
+  legend.className = 'structure-legend';
+  stage.after(legend);
+  for (const [id, pin] of buttons) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = pin.textContent;
+    button.addEventListener('click', () => onSelect(id));
+    legend.append(button);
+  }
+
   function render() {
     const box = computeImageBox(stage, 1.5);
     if (!box.w || !box.h) return;
@@ -75,7 +87,11 @@ export function createAnatomyStage({
     leaders.replaceChildren();
     for (const btn of buttons.values()) btn.hidden = true;
 
-    const compactMobile = box.w < 520;
+    const compactMobile = box.w < 650 || box.h < 350;
+    legend.hidden = !compactMobile || !showAll;
+    structures.forEach((item, index) => {
+      legend.children[index].setAttribute('aria-pressed', String(item.id === selectedId));
+    });
     const visibleIds = new Set();
     if (showAll && !compactMobile) {
       for (const s of structures) visibleIds.add(s.id);
@@ -124,6 +140,7 @@ export function createAnatomyStage({
       const isSelected = item.id === selectedId;
       const color = isSelected ? '#086c68' : '#533e2a';
 
+      if (compactMobile) entry.top = 6;
       el.style.top = `${Math.round(entry.top)}px`;
       const btnW = el.offsetWidth || 120;
       const leftPos = left ? edgePad : Math.max(edgePad, box.w - btnW - edgePad);

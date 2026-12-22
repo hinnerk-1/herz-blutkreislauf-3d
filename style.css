@@ -286,11 +286,11 @@ figcaption {
 }
 
 .anatomy-stage {
-  height: clamp(320px, calc(100vh - 280px), 640px);
+  height: clamp(350px, min(55vw, calc(100vh - 280px)), 640px);
 }
 
 .heartbeat-stage {
-  height: clamp(320px, calc(100vh - 300px), 560px);
+  height: clamp(320px, calc(100vh - 265px), 660px);
   display: grid;
   place-items: center;
 }
@@ -310,9 +310,9 @@ figcaption {
 }
 
 .body-stage {
-  width: min(100%, 660px);
+  width: min(100%, clamp(440px, calc(100vh - 220px), 790px));
   aspect-ratio: 1 / 1;
-  max-height: min(680px, calc(100vh - 280px));
+
   margin: 0 auto;
 }
 
@@ -328,8 +328,8 @@ figcaption {
   user-select: none;
   -webkit-user-select: none;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse 46% 48% at 50% 50%, #000 76%, transparent 99%);
-  -webkit-mask-image: radial-gradient(ellipse 46% 48% at 50% 50%, #000 76%, transparent 99%);
+  mask-image: radial-gradient(ellipse 46% 54% at 50% 50%, #000 86%, transparent 99%);
+  -webkit-mask-image: radial-gradient(ellipse 46% 54% at 50% 50%, #000 86%, transparent 99%);
 }
 
 .plate-image {
@@ -354,6 +354,25 @@ figcaption {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.structure-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.structure-legend button {
+  padding: 6px;
+  font-size: 0.84rem;
+  hyphens: auto;
+}
+
+#structure-explore { padding-inline: 8px; }
+#circulation-stage { container-type: inline-size; }
+@container (max-width: 470px) {
+  #circ-labels text:nth-of-type(even) { display: none; }
+  #circ-labels text:nth-of-type(odd) { font-size: 34px; }
 }
 
 /* Beschriftungs-Schilder am Präparat (Referenz: Das Auge) */
@@ -1058,21 +1077,6 @@ dialog::backdrop {
     height: 4px;
   }
 
-  .top-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .top-actions button {
-    padding-inline: 12px;
-    font-size: 0.9rem;
-  }
-
-  .lesson-nav {
-    top: 112px;
-    right: 16px;
-  }
-
   .headline {
     margin: 12px 0 8px;
   }
@@ -1083,7 +1087,7 @@ dialog::backdrop {
   }
 
   .anatomy-stage {
-    height: clamp(270px, 66vw, 390px);
+    height: clamp(310px, 82vw, 460px);
   }
 
   .heartbeat-stage {
@@ -1091,8 +1095,7 @@ dialog::backdrop {
   }
 
   .body-stage {
-    width: min(100%, 358px);
-    max-height: 390px;
+    width: min(100%, 540px);
   }
 
   .side {
@@ -1112,6 +1115,26 @@ dialog::backdrop {
     width: 100%;
     text-align: center;
   }
+
+  .top-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: auto 1fr;
+  }
+  .top-actions button, .segments button {
+    padding-inline: 6px;
+    font-size: 0.84rem;
+  }
+  #prev-lesson[hidden] + #next-lesson {
+    grid-column: 1 / -1;
+  }
+  .lesson-nav {
+    right: 16px;
+    top: 108px;
+    max-height: calc(100dvh - 124px);
+    overflow: auto;
+  }
+  .segments { max-width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

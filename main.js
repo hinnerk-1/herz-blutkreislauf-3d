@@ -16,6 +16,7 @@ import {
   ACTIVITY_PRESETS,
   CIRCULATION_STATIONS,
   HEART_PHASES,
+  activityBeatPhase,
   evaluateActivity,
   evaluateHeartbeat,
 } from './src/physiology.mjs';
@@ -55,11 +56,11 @@ let lastFrameTime = 0;
 // 1. NAVIGATION & LERNWEG
 // =========================================================================
 const lessonList = $('lesson-list');
-for (const st of STATIONS) {
+for (const [index, st] of STATIONS.entries()) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.dataset.lesson = st.id;
-  btn.innerHTML = `<strong>${st.title}</strong><span>${st.subtitle}</span>`;
+  btn.innerHTML = `<strong>${index + 1}. ${st.title}</strong><span>${st.subtitle}</span>`;
   btn.addEventListener('click', () => showStation(st.id));
   lessonList.append(btn);
 }
@@ -78,7 +79,10 @@ function setMenuOpen(open, restoreFocus = false) {
 function showStation(id, focusHeading = true) {
   const idx = STATIONS.findIndex((s) => s.id === id);
   if (idx < 0) return;
+  if (focusHeading && idx !== stationIndex) history.pushState(null, '', '#station/' + id);
+  if (id !== 'belastung' && pulseTimerId) stopPulseTimer(true);
   stationIndex = idx;
+  $('learn').textContent = `Lernweg · ${idx + 1}/${STATIONS.length}`;
   const station = STATIONS[idx];
 
   for (const s of STATIONS) {
@@ -116,6 +120,7 @@ function showStation(id, focusHeading = true) {
   if (id === 'anatomie') {
     requestAnimationFrame(() => anatomyStage.refresh());
   } else if (id === 'herzschlag') {
+    updateHbControls();
     renderHeartbeat(0);
   } else if (id === 'kreislauf') {
     renderCirculation();
@@ -199,10 +204,28 @@ structureSelect.addEventListener('change', (e) => selectStructure(e.target.value
 $('toggle-labels').addEventListener('click', () => {
   showAllLabels = !showAllLabels;
   $('toggle-labels').setAttribute('aria-pressed', String(showAllLabels));
+  $('toggle-labels').textContent = showAllLabels ? 'Weniger Beschriftungen' : 'Alle Beschriftungen';
   anatomyStage.setShowAll(showAllLabels);
 });
 $('structure-explore').addEventListener('click', () => {
-  showStation($('structure-explore').dataset.go || 'herzschlag');
+  const target = $('structure-explore').dataset.go;
+  if (target === 'kreislauf') {
+    const id = selectedStructureId === 'lungenarterie' ? 'lungenarterien' : selectedStructureId;
+    const step = CIRCULATION_STATIONS.find(st => st.id === id);
+    if (step) {
+      circPlaying = false;
+      circFilter = 'all';
+      circU = (step.tStart + step.tEnd) / 2;
+      updateCircControls();
+    }
+  } else if (target === 'herzschlag') {
+    hbMode = 'dynamic';
+    hbValveFault = false;
+    hbPlaying = false;
+    const eject = ['taschenklappen', 'rechte-kammer', 'linke-kammer'].includes(selectedStructureId);
+    hbPhase = HEART_PHASES[eject ? 2 : 0].sampleT;
+  }
+  showStation(target);
 });
 
 // =========================================================================
@@ -218,6 +241,7 @@ for (const ph of HEART_PHASES) {
   btn.textContent = `${ph.index + 1}. ${ph.short}`;
   btn.addEventListener('click', () => {
     hbPlaying = false;
+    hbMode = 'dynamic';
     hbPhase = ph.sampleT;
     renderHeartbeat(0);
     updateHbControls();
@@ -226,8 +250,10 @@ for (const ph of HEART_PHASES) {
 }
 
 function updateHbControls() {
-  $('hb-play').textContent = hbPlaying ? 'Anhalten' : 'Abspielen';
-  $('hb-play').setAttribute('aria-pressed', String(hbPlaying));
+  $('hb-phase-tag').hidden = hbMode === 'specimen';
+  $('herzschlag').querySelector('.graphic-legend').hidden = hbMode === 'specimen';
+  $('hb-play').textContent = hbPlaying && hbMode === 'dynamic' ? 'Anhalten' : 'Abspielen';
+  $('hb-play').setAttribute('aria-pressed', String(hbPlaying && hbMode === 'dynamic'));
   for (const btn of document.querySelectorAll('[data-hb-speed]')) {
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.hbSpeed) === hbSpeed));
   }
@@ -238,9 +264,10 @@ function updateHbControls() {
   $('hb-specimen-wrap').hidden = hbMode !== 'specimen';
   $('hb-caption').textContent =
     hbMode === 'dynamic'
-      ? 'Funktionsdarstellung im Präparat-Stil · Kammerwand, Klappen und Blutfluss sind gekoppelt'
-      : 'Original-Schnittpräparat (Herz I) zum direkten anatomischen Vergleich';
+      ? 'Blick von vorn · Deine rechte Herzhälfte siehst du links im Bild.'
+      : 'Schnittbild zum Vergleich · Mit „Abspielen“ zurück zum bewegten Modell';
 
+  $('hb-fault').textContent = hbValveFault ? 'Gesunde Klappen zeigen' : 'Undichte Segelklappen testen';
   $('hb-fault').setAttribute('aria-pressed', String(hbValveFault));
   $('hb-fault-note').hidden = !hbValveFault;
   $('hb-key-poor').classList.toggle('natural', colorMode === 'natural');
@@ -252,16 +279,21 @@ function renderHeartbeat(dt = 0) {
   const state = evaluateHeartbeat(hbPhase, { valveFault: hbValveFault });
   heartbeatView.update(state, { dt, colorMode, showLabels: true });
 
-  const pct = Math.round(state.t * 100);
+  const pct = Math.min(99, Math.round(state.t * 100));
   $('hb-range').value = String(pct);
   $('hb-range-out').textContent = `${pct} %`;
   $('hb-range').setAttribute('aria-valuetext', `${state.phase.name}, ${pct} Prozent des Herzzyklus`);
 
-  $('hb-phase-tag').textContent = state.phase.name;
+  if ($('hb-phase-tag').textContent !== state.phase.name) $('hb-phase-tag').textContent = state.phase.name;
   $('hb-phase-title').textContent = state.phase.name;
-  $('hb-phase-summary').textContent = state.phase.summary;
-  $('hb-phase-deep').textContent = `${state.phase.deepName}: ${state.phase.deepText}`;
-  $('hb-pressure-cause').textContent = state.pressureCause;
+  const leaking = state.backflowRate > 0.08;
+  $('hb-phase-summary').textContent = leaking
+    ? 'Die Kammern drücken Blut durch die undichten Segelklappen zurück in die Vorhöfe. Die orangefarbenen Pfeile zeigen den Rückfluss.'
+    : state.phase.summary;
+  $('hb-phase-deep').textContent = `${hbValveFault ? 'Zum Vergleich im gesunden Herzen · ' : ''}${state.phase.deepName}: ${state.phase.deepText}`;
+  $('hb-pressure-cause').textContent = leaking && state.slValveOpen <= 0.2
+    ? 'Der Druck in den Kammern ist höher als in den Vorhöfen. Die Taschenklappen sind geschlossen, die Segelklappen bleiben undicht.'
+    : state.pressureCause;
 
   $('hb-p-atrium').style.width = `${Math.round(state.atrialPressure * 100)}%`;
   $('hb-p-ventricle').style.width = `${Math.round(state.ventricularPressure * 100)}%`;
@@ -273,13 +305,15 @@ function renderHeartbeat(dt = 0) {
 }
 
 $('hb-play').addEventListener('click', () => {
-  hbPlaying = !hbPlaying;
+  hbPlaying = hbMode === 'specimen' || !hbPlaying;
+  hbMode = 'dynamic';
   updateHbControls();
   ensureAnimationLoop();
 });
 
 $('hb-step-next').addEventListener('click', () => {
   hbPlaying = false;
+  hbMode = 'dynamic';
   const current = evaluateHeartbeat(hbPhase).phase.index;
   const nextIdx = (current + 1) % HEART_PHASES.length;
   hbPhase = HEART_PHASES[nextIdx].sampleT;
@@ -289,6 +323,7 @@ $('hb-step-next').addEventListener('click', () => {
 
 $('hb-range').addEventListener('input', (e) => {
   hbPlaying = false;
+  hbMode = 'dynamic';
   hbPhase = Number(e.target.value) / 100;
   renderHeartbeat(0);
   updateHbControls();
@@ -296,19 +331,24 @@ $('hb-range').addEventListener('input', (e) => {
 
 for (const btn of document.querySelectorAll('[data-hb-speed]')) {
   btn.addEventListener('click', () => {
+    hbMode = 'dynamic';
     hbSpeed = Number(btn.dataset.hbSpeed);
     updateHbControls();
+    ensureAnimationLoop();
   });
 }
 for (const btn of document.querySelectorAll('[data-hb-mode]')) {
   btn.addEventListener('click', () => {
     hbMode = btn.dataset.hbMode;
     updateHbControls();
+    ensureAnimationLoop();
   });
 }
 $('hb-fault').addEventListener('click', () => {
+  hbMode = 'dynamic';
+  hbPlaying = false;
   hbValveFault = !hbValveFault;
-  if (hbValveFault && !hbPlaying) {
+  if (hbValveFault) {
     // Direkt die Austreibungsphase zeigen, damit der Rückfluss sofort sichtbar wird
     hbPhase = HEART_PHASES[2].sampleT;
   }
@@ -369,7 +409,7 @@ function renderCirculation() {
     colorMode,
   });
 
-  const pct = Math.round(info.u * 100);
+  const pct = Math.min(99, Math.round(info.u * 100));
   $('circ-range').value = String(pct);
   $('circ-step-out').textContent = `${info.station.order} / ${CIRCULATION_STATIONS.length}`;
   $('circ-range').setAttribute('aria-valuetext', `Station ${info.station.order} von ${CIRCULATION_STATIONS.length}: ${info.station.name}`);
@@ -383,7 +423,7 @@ function renderCirculation() {
           ? 'nimmt O₂ auf'
           : 'gibt O₂ ab';
 
-  $('circ-station-meta').textContent = `Station ${info.station.order} von ${CIRCULATION_STATIONS.length} · ${info.station.vesselType} · ${o2Tag}`;
+  $('circ-station-meta').textContent = `Schritt ${info.station.order} von ${CIRCULATION_STATIONS.length} · ${info.station.vesselType} · ${o2Tag}`;
   $('circ-station-title').textContent = info.station.name;
   $('circ-station-short').textContent = info.station.short;
   $('circ-station-detail').textContent = info.station.detail;
@@ -414,6 +454,7 @@ $('circ-next-stop').addEventListener('click', () => jumpCircStationStep(1));
 $('circ-prev-stop').addEventListener('click', () => jumpCircStationStep(-1));
 $('circ-jump-lung').addEventListener('click', () => {
   circPlaying = false;
+  if (circFilter === 'koerper') circFilter = 'lunge';
   const lung = CIRCULATION_STATIONS.find((s) => s.id === 'lungenkapillaren');
   circU = (lung.tStart + lung.tEnd) / 2;
   renderCirculation();
@@ -488,7 +529,7 @@ function updateLoadControls() {
 
 function renderLoad(dt = 0) {
   const act = evaluateActivity(activityLevel);
-  const hbState = evaluateHeartbeat(loadBeatPhase);
+  const hbState = evaluateHeartbeat(activityBeatPhase(loadBeatPhase, act));
   loadView.update({
     hbState,
     activity: act,
@@ -500,12 +541,12 @@ function renderLoad(dt = 0) {
   const factorStr = act.transportFactor.toFixed(1).replace('.', ',');
   const secStr = act.beatDurationSec.toFixed(2).replace('.', ',');
 
-  $('load-heart-badge').textContent = `ca. ${act.bpm} / min`;
+  $('load-heart-badge').textContent = `ca. ${act.bpm} Schläge/min`;
   $('load-flow-badge').textContent = `${factorStr}× Ruhe`;
   $('load-demand-text').textContent = act.demandLabel;
   $('load-demand-meter').style.width = `${Math.round(20 + act.level * 80)}%`;
   $('load-bpm-text').textContent = `ca. ${act.bpm} Schläge/min`;
-  $('load-beat-duration').textContent = `Ein Herzschlag dauert ca. ${secStr} s (Füllung ~${act.diastoleShare} %, Pumpen ~${act.systoleShare} %).`;
+  $('load-beat-duration').textContent = `Ein Herzschlag dauert ca. ${secStr} s (Entspannung und Füllung ~${act.diastoleShare} %, Anspannung und Auswurf ~${act.systoleShare} %).`;
   $('load-transport-text').textContent = `ca. ${factorStr}× Ruhe`;
   $('load-transport-meter').style.width = `${Math.round((act.transportFactor / 3.6) * 100)}%`;
   $('load-description').textContent = act.description;
@@ -558,7 +599,7 @@ $('pulse-timer-btn').addEventListener('click', () => {
 
 $('pulse-count-input').addEventListener('input', () => {
   const val = Number($('pulse-count-input').value);
-  if (!val || val < 5 || val > 80) {
+  if (!val || !$('pulse-count-input').validity.valid) {
     $('pulse-calc-out').textContent = '';
     return;
   }
@@ -648,6 +689,7 @@ function createChoiceExercise({ items, countEl, promptEl, choicesEl, feedbackEl,
       btn.addEventListener('click', () => {
         selected.set(idx, opt.id);
         render();
+        choicesEl.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
         if (opt.id === item.answer && onCorrect) onCorrect(item);
       });
       choicesEl.append(btn);
@@ -662,6 +704,7 @@ function createChoiceExercise({ items, countEl, promptEl, choicesEl, feedbackEl,
     }
 
     prevBtn.disabled = idx === 0;
+    retry.hidden = !selected.size;
     nextBtn.disabled = idx === items.length - 1;
   }
 
@@ -678,17 +721,20 @@ function createChoiceExercise({ items, countEl, promptEl, choicesEl, feedbackEl,
     }
   });
 
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Übung wiederholen';
+  retry.addEventListener('click', () => {
+    idx = 0;
+    selected.clear();
+    render();
+    choicesEl.firstElementChild.focus();
+  });
+  nextBtn.after(retry);
   render();
-  return {
-    reset() {
-      idx = 0;
-      selected.clear();
-      render();
-    },
-  };
 }
 
-const anatomyEx = createChoiceExercise({
+createChoiceExercise({
   items: ANATOMY_EXERCISES,
   countEl: $('an-ex-count'),
   promptEl: $('an-ex-prompt'),
@@ -701,7 +747,7 @@ const anatomyEx = createChoiceExercise({
   },
 });
 
-const circEx = createChoiceExercise({
+createChoiceExercise({
   items: CIRCULATION_EXERCISES,
   countEl: $('circ-ex-count'),
   promptEl: $('circ-ex-prompt'),
@@ -722,7 +768,7 @@ const circEx = createChoiceExercise({
   },
 });
 
-const loadEx = createChoiceExercise({
+createChoiceExercise({
   items: LOAD_EXERCISES,
   countEl: $('load-ex-count'),
   promptEl: $('load-ex-prompt'),
@@ -772,7 +818,7 @@ function buildHeartbeatSequence() {
       seqIndex += 1;
       const done = seqIndex === HEARTBEAT_SEQUENCE.length;
       $('hb-seq-feedback').textContent = `Richtig! ${stepItem.explain}${done ? ' Der Herzzyklus ist vollständig.' : ''}`;
-      $('hb-seq-retry').hidden = !done;
+      $('hb-seq-retry').hidden = false;
       const nextFocus = [...seqChoices.children].find((el) => !el.hidden) || $('hb-seq-retry');
       nextFocus.focus({ preventScroll: true });
     });
@@ -843,6 +889,7 @@ $('quiz-check').addEventListener('click', () => {
     selectStructure(act.structureId);
   } else if (act.station === 'herzschlag') {
     hbMode = 'dynamic';
+    hbValveFault = false;
     hbSpeed = 0.25;
     hbPlaying = false;
     hbPhase = HEART_PHASES[act.phaseIndex ?? 1].sampleT;
@@ -870,55 +917,23 @@ $('quiz-check').addEventListener('click', () => {
 });
 
 // =========================================================================
-// 9. ZURÜCKSETZEN & INITIALISIERUNG
-// =========================================================================
-$('reset').addEventListener('click', () => {
-  const current = STATIONS[stationIndex];
-  if (current.id === 'anatomie') {
-    showAllLabels = false;
-    $('toggle-labels').setAttribute('aria-pressed', 'false');
-    anatomyStage.setShowAll(false);
-    selectStructure(HEART_STRUCTURES[0].id);
-    anatomyEx.reset();
-    $('anatomy-exercise').open = false;
-  } else if (current.id === 'herzschlag') {
-    hbMode = 'dynamic';
-    hbSpeed = 0.5;
-    hbValveFault = false;
-    hbPhase = HEART_PHASES[0].sampleT;
-    hbPlaying = !reducedMotion.matches;
-    buildHeartbeatSequence();
-    $('hb-sequence').open = false;
-    renderHeartbeat(0);
-    updateHbControls();
-  } else if (current.id === 'kreislauf') {
-    circRoute = 'beine';
-    circFilter = 'all';
-    colorMode = 'didactic';
-    circU = 0.18;
-    circPlaying = !reducedMotion.matches;
-    circEx.reset();
-    $('circ-exercise').open = false;
-    renderCirculation();
-    updateCircControls();
-  } else if (current.id === 'belastung') {
-    activityLevel = 0.0;
-    loadPlaying = !reducedMotion.matches;
-    stopPulseTimer(true);
-    $('pulse-count-input').value = '';
-    $('pulse-calc-out').textContent = '';
-    loadEx.reset();
-    $('load-exercise').open = false;
-    renderLoad(0);
-    updateLoadControls();
+// Auf dem Telefon bleiben die wichtigsten Tasten direkt unter dem Modell.
+const narrowScreen = matchMedia('(max-width: 700px)');
+function placeControls() {
+  for (const [id, anchor] of [['herzschlag', 'hb-specimen-wrap'], ['kreislauf', 'circulation-stage'], ['belastung', 'load-heart-svg']]) {
+    const side = $(id).querySelector('.controls');
+    const control = $(id).querySelector(id === 'belastung' ? '#activity-presets' : '.action-row');
+    const block = id === 'belastung' ? control.closest('.field') : control;
+    if (narrowScreen.matches) {
+      const after = id === 'kreislauf' ? $(anchor).parentElement : $(anchor);
+      after.after(block);
+    } else {
+      side.prepend(block);
+    }
   }
-
-  quizAnswers.clear();
-  showQuizCard(current.defaultCard);
-  $('quiz').open = false;
-  setMenuOpen(false);
-  ensureAnimationLoop();
-});
+}
+narrowScreen.addEventListener('change', placeControls);
+placeControls();
 
 // Startzustand herstellen
 selectStructure(HEART_STRUCTURES[0].id);
@@ -929,4 +944,12 @@ updateCircControls();
 renderCirculation();
 updateLoadControls();
 renderLoad(0);
-showStation('anatomie', false);
+function restoreStation() {
+  const target = STATIONS.find(st => '#station/' + st.id === location.hash);
+  showStation(target?.id ?? STATIONS[0].id, false);
+  window.scrollTo(0, 0);
+}
+
+history.scrollRestoration = 'manual';
+window.addEventListener('popstate', restoreStation);
+restoreStation();

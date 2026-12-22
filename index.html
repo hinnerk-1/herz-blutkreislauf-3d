@@ -17,7 +17,6 @@
       <div class="top-actions">
         <button id="limits" type="button" class="quiet">Modellgrenzen</button>
         <button id="learn" type="button" aria-expanded="false" aria-controls="lesson-nav">Lernweg</button>
-        <button id="reset" type="button">Zurücksetzen</button>
         <button id="prev-lesson" type="button" hidden>‹ Zurück</button>
         <button id="next-lesson" type="button" class="primary">Weiter: Aktiver Herzschlag ›</button>
       </div>
@@ -46,7 +45,7 @@
             <div id="anatomy-pins" class="pin-layer"></div>
             <div class="stage-hint">Schnittpräparat von vorn · Struktur antippen</div>
           </div>
-          <figcaption>Herz I – Anatomisches Schnittpräparat · Rechte Herzhälfte links im Bild, linke Herzhälfte rechts</figcaption>
+          <figcaption>Anatomisches Schnittbild (KI-Illustration) · Rechte Herzhälfte links im Bild, linke Herzhälfte rechts</figcaption>
         </figure>
 
         <aside class="side" aria-label="Strukturdetails">
@@ -117,8 +116,8 @@
           </div>
 
           <div id="hb-specimen-wrap" class="specimen anatomy-stage" hidden>
-            <img class="plate-image" src="assets/herz-schnitt.jpg" alt="Statisches Schnittpräparat des Herzens zum direkten Vergleich mit dem dynamischen Funktionsmodell." width="2000" height="1333" loading="lazy" draggable="false">
-            <div class="stage-hint">Original-Schnittpräparat · direkter Vergleich</div>
+            <img class="plate-image" src="assets/herz-schnitt.jpg" alt="Statisches Schnittpräparat des Herzens zum direkten Vergleich mit dem dynamischen Funktionsmodell." width="2000" height="1333" draggable="false">
+            <div class="stage-hint">Schnittbild · KI-Illustration</div>
           </div>
 
           <figcaption id="hb-caption">Funktionsdarstellung im Präparat-Stil · Kammerwand, Klappen und Blutfluss sind gekoppelt</figcaption>
@@ -182,22 +181,22 @@
           </div>
 
           <div class="field fault-field">
-            <button id="hb-fault" type="button" aria-pressed="false">Wozu Klappen? Undichte Segelklappe testen</button>
-            <p id="hb-fault-note" class="small" hidden>Test aktiv: Weil die Segelklappe beim Pumpen nicht dicht schließt, strömt ein Teil des Blutes in den Vorhof zurück – weniger Blut gelangt in Lunge und Körper.</p>
+            <button id="hb-fault" type="button" aria-pressed="false">Wozu Klappen? Undichte Segelklappen testen</button>
+            <p id="hb-fault-note" class="small" hidden>Test aktiv: Beide Segelklappen schließen beim Pumpen nicht dicht. Ein Teil des Blutes fließt zurück in die Vorhöfe. So gelangt weniger Blut in Lunge und Körper.</p>
           </div>
         </aside>
       </div>
 
       <div class="observation">
         <h2>Wie entsteht der Herzschlag-Rhythmus?</h2>
-        <p>Die vier Herzklappen haben keine eigenen Muskeln. Sie funktionieren wie selbstschließende Einwegventile: Immer dort, wo der Blutdruck höher ist, wird die Klappe auf- oder zugedrückt.</p>
+        <p>Die vier Herzklappen haben keine eigenen Muskeln. Sie funktionieren wie selbstschließende Einwegventile: Ist der Druck vor der Klappe höher als dahinter, öffnet sie sich. Steigt der Druck dahinter über den Druck davor, schließt sie sich.</p>
         <details id="hb-sequence">
           <summary>Übung: Bringe einen Herzschlag in die richtige Reihenfolge</summary>
           <p class="small">Was passiert beim Füllen und Pumpen nacheinander? Wähle die vier Schritte in der richtigen Reihenfolge.</p>
           <ol id="hb-seq-ordered" class="ordered" aria-label="Deine Reihenfolge"></ol>
           <div id="hb-seq-choices" class="choices"></div>
           <p id="hb-seq-feedback" class="feedback" role="status"></p>
-          <button type="button" id="hb-seq-retry" hidden>Erneut versuchen</button>
+          <button type="button" id="hb-seq-retry" hidden>Übung wiederholen</button>
         </details>
       </div>
     </section>
@@ -208,11 +207,11 @@
         <figure class="exhibit">
           <div class="body-stage-wrap">
             <div id="circulation-stage" class="specimen body-stage">
-              <img class="body-plate-image" src="assets/koerper-kreislauf.jpg" alt="Ganzkörperillustration eines Menschen mit kurzer Hose, sichtbarer Lunge und Herz als Hintergrund für das vereinfachte Blutgefäßsystem." width="2000" height="1333" loading="lazy" draggable="false">
+              <img class="body-plate-image" src="assets/koerper-kreislauf.jpg" alt="Ganzkörperillustration eines Menschen mit kurzer Hose, sichtbarer Lunge und Herz als Hintergrund für das vereinfachte Blutgefäßsystem." width="2000" height="1333" draggable="false">
               <svg id="circulation-svg" class="overlay" viewBox="360 30 1280 1280" role="img" aria-label="Schematisch vereinfachtes Blutgefäßsystem über dem Körper mit verzweigten Arterien, Kapillarnetzen und Venen in Kopf, Armen, Rumpf, Beinen und beiden Lungenflügeln sowie einem verfolgbaren roten Blutkörperchen."></svg>
             </div>
           </div>
-          <figcaption>Herz II – Lungen- und Körperkreislauf (vereinfachtes Gefäßnetz über dem Körperpräparat)</figcaption>
+          <figcaption>Der grüne Ring markiert dein Blutkörperchen. Die Pfeile zeigen die Fließrichtung.</figcaption>
 
           <div class="color-notice" role="note">
             <strong id="color-notice-title">Hinweis zur Farbcodierung:</strong>
@@ -231,7 +230,7 @@
         <aside class="side controls" aria-label="Blutkreislauf steuern">
           <div class="action-row two-col">
             <button id="circ-play" type="button" class="primary">Blutkörperchen folgen</button>
-            <button id="circ-next-stop" type="button">Nächste Station ›</button>
+            <button id="circ-jump-lung" type="button">Zur Lunge springen</button>
           </div>
 
           <div class="field">
@@ -242,8 +241,8 @@
             <input id="circ-range" type="range" min="0" max="99" step="1" value="16" aria-describedby="circ-range-help">
             <p id="circ-range-help" class="sr-only">Bewege das einzelne rote Blutkörperchen Schritt für Schritt durch Lungen- und Körperkreislauf.</p>
             <div class="action-row two-col">
-              <button id="circ-prev-stop" type="button">‹ Vorige Station</button>
-              <button id="circ-jump-lung" type="button">Zur Lunge springen</button>
+              <button id="circ-prev-stop" type="button">‹ Voriger Schritt</button>
+              <button id="circ-next-stop" type="button">Nächster Schritt ›</button>
             </div>
           </div>
 
@@ -267,7 +266,7 @@
           <div class="field">
             <span class="field-label">Kreislauf hervorheben</span>
             <div class="segments full-width" role="group" aria-label="Kreislauf-Filter">
-              <button type="button" data-circ-filter="all" aria-pressed="true" aria-label="Beide Kreisläufe anzeigen">Alle (Acht)</button>
+              <button type="button" data-circ-filter="all" aria-pressed="true" aria-label="Beide Kreisläufe anzeigen">Beide</button>
               <button type="button" data-circ-filter="lunge" aria-pressed="false" aria-label="Lungenkreislauf hervorheben">Lunge</button>
               <button type="button" data-circ-filter="koerper" aria-pressed="false" aria-label="Körperkreislauf hervorheben">Körper</button>
             </div>
@@ -313,8 +312,8 @@
           <div class="load-stage">
             <div class="load-pane">
               <div class="pane-head">
-                <strong>Herzschlag</strong>
-                <span id="load-heart-badge" class="numeric">ca. 72 / min</span>
+                <strong>Beispielpuls</strong>
+                <span id="load-heart-badge" class="numeric">ca. 72 Schläge/min</span>
               </div>
               <svg id="load-heart-svg" role="img" aria-label="Synchron mit der gewählten Aktivität schlagendes Herzmodell."></svg>
             </div>

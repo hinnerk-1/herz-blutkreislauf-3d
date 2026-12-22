@@ -42,7 +42,7 @@ Die Originalillustrationen (`assets/herz-schnitt.jpg` und `assets/koerper-kreisl
 ## 4. Layout, Raster & Navigation
 - **Abstandsraster:** ausschließlich `4, 8, 12, 16, 24, 32, 48 px`.
 - **App-Rahmen:** `max-width: 1550 px`, Außenabstand `16 px` bis `48 px` (inkl. `safe-area-inset`).
-- **Kopfzeile (`.top`):** Sammlungstitel links; kompakte Aktionsleiste rechts (`Modellgrenzen`, `Lernweg`, `Zurücksetzen`, `‹ Zurück`, `Weiter: … ›`) einzeilig auf Desktop und iPad quer.
+- **Kopfzeile (`.top`):** Sammlungstitel links; kompakte Aktionsleiste rechts (`Modellgrenzen`, `Lernweg · Schritt/Gesamtzahl`, `‹ Zurück`, `Weiter: … ›`) einzeilig auf Desktop und iPad quer.
 - **Bühne & Steuerung:** zweispaltig (`minmax(0, 1fr) 320px`, ab `1000 px` `280px`), ab `700 px` einspaltig (Exponat zuerst, Steuerung direkt darunter).
 - **Vertiefung ab Jg. 7/8:** dezent klappbare `<details class="deep-box">`-Abschnitte direkt in den Informationskarten, damit Jg. 5/6 ruhig und übersichtlich bleibt.
 
