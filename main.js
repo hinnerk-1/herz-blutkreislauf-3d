@@ -78,6 +78,7 @@ function showStation(id, focusHeading = true) {
   if (focusHeading && idx !== stationIndex) history.pushState(null, '', '#station/' + id);
   if (id !== 'belastung' && pulseTimerId) stopPulseTimer(true);
   stationIndex = idx;
+  $('learn').dataset.pos = `${idx + 1}/${STATIONS.length}`;
   $('learn').textContent = `Lernweg · ${idx + 1}/${STATIONS.length}`;
   const station = STATIONS[idx];
 
@@ -95,19 +96,17 @@ function showStation(id, focusHeading = true) {
   const prev = STATIONS[idx - 1];
   const next = STATIONS[idx + 1];
 
-  $('prev-lesson').hidden = !prev;
-  $('prev-lesson').textContent = prev ? '‹ Zurück' : '';
+  $('prev-lesson').disabled = !prev;
   $('prev-lesson').setAttribute('aria-label', prev ? `Zurück: ${prev.title}` : 'Zurück');
 
-  $('next-lesson').hidden = !next;
-  $('next-lesson').textContent = next ? `Weiter: ${next.shortTitle || next.title} ›` : '';
-  $('next-lesson').setAttribute('aria-label', next ? `Weiter: ${next.title}` : 'Weiter');
+  $('next-lesson').disabled = $('foot-next').disabled = !next;
+  $('next-lesson').textContent = next ? 'Weiter ›' : 'Ende';
+  $('next-lesson').setAttribute('aria-label', next ? `Weiter: ${next.title}` : 'Ende des Modells');
 
   $('foot-prev').hidden = !prev;
   $('foot-prev').textContent = prev ? `‹ Zurück: ${prev.title}` : '';
 
-  $('foot-next').hidden = !next;
-  $('foot-next').textContent = next ? `Weiter: ${next.title} ›` : '';
+  $('foot-next').textContent = next ? `Weiter: ${next.title} ›` : 'Ende des Modells';
 
   setMenuOpen(false);
   renderFacts(id);
